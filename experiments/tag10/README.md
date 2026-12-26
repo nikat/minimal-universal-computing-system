@@ -2,9 +2,9 @@
 
 [Russian guide](README.ru.md) · [Table, encoder and simulator](tag10.py) · [Checks](verify.py) · [Example inputs](examples)
 
-Tag10 is a proposed ten-symbol ordinary 2-tag evaluator. A step deletes the first two letters and appends the production of the first. The queue stops when fewer than two letters remain. The construction aims for exactly one correct report from the current word on a terminating run, followed by a halt at a single `e`. On a divergent run the decoder must stay silent at every step.
+Tag10 is a ten-symbol ordinary 2-tag evaluator. A step deletes the first two letters and appends the production of the first. The queue stops when fewer than two letters remain. The construction gives exactly one correct report from the current word on a terminating run, followed by a halt at a single `e`. On a divergent run the decoder must stay silent at every step.
 
-**Research draft.** The [Lean file](../../lean/Tag10/Cells.lean) covers finite identities only. It is uncompiled and outside the verified Tag12 and Tag13 projects. The tests below check specific computations. The general claim rests on the mathematical argument.
+**Lean verification.** The [proof guide](../../lean/Tag10/README.md) covers the general reduction. Run `python3 lean/verify.py --smoke` from the repository root to replay the proofs and [compare](check_lean.py) the seven Lean inputs with the Python encoders and archived examples. The lower bound in the research draft is a separate mathematical result.
 
 ## The ten rules
 

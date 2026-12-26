@@ -1,8 +1,9 @@
-# Version 2 · Tag12
+# Version 2 · Tag10
 
-**In preparation.** The revised manuscript has yet to be published. The [published first version](../v1/Tag13.pdf) describes Tag13.
+**In preparation.** The [published first version](../v1/Tag13.pdf) describes Tag13. The revision uses the ten-letter table and proves that the decoder reports at exactly one step of each terminating run.
 
-- [Mathematical argument](../../../experiments/tag12/proof.md)
-- [Lean proof and reproduction guide](../../../lean/Tag12/README.md)
-- [Production table, encoder and simulator](../../../experiments/tag12/README.md)
+- [Tag10 proof and reproduction guide](../../../lean/Tag10/README.md)
+- [Production table, encoder and simulator](../../../experiments/tag10/README.md)
+- [Earlier Tag10 research draft](../../tag10/README.md)
+- [Intermediate Tag12 construction](../../../lean/Tag12/README.md)
 - [Version history](../README.md)

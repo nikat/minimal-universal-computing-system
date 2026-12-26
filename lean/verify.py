@@ -36,7 +36,7 @@ def command(*args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--smoke", action="store_true", help="also check direct and short inputs in the Python simulators")
+    p.add_argument("--smoke", action="store_true", help="also cross-check the Tag10, Tag12 and Tag13 example queues")
     p.add_argument("--deps-only", action="store_true", help="just verify or obtain the two sources")
     args = p.parse_args()
     for name, digest in DEP.items():
@@ -48,6 +48,7 @@ def main():
         if args.smoke:
             command(sys.executable, "smoke.py")
             command(sys.executable, "../experiments/tag12/check_lean.py")
+            command(sys.executable, "../experiments/tag10/check_lean.py")
 
 if __name__ == "__main__":
     main()

@@ -2,7 +2,9 @@
 
 [Publication history](../papers/natural-halting/README.md) · [Tag12 examples](../experiments/tag12/README.md#reproduce) · [Tag13 examples](#examples-and-limits)
 
-The package builds two developments in Lean 4.19.0. The [Tag12 proof guide](Tag12/README.md) covers the twelve productions, paired clocks, six-command guard, decoder, and both input formats. Its main theorems are [`Tag12.universal`](Tag12/Machine.lean) and [`Tag12.evaluation`](Tag12/Evaluation.lean).
+The package builds three developments in Lean 4.19.0. The [Tag10 proof guide](Tag10/README.md) covers the shared clock, the unique output and the singleton halt. See [`Tag10.universal`](Tag10/Machine.lean) and [`Tag10.evaluation`](Tag10/Evaluation.lean).
+
+The [Tag12 proof guide](Tag12/README.md) covers the twelve productions, paired clocks, six-command guard, decoder, and both input formats. Its main theorems are [`Tag12.universal`](Tag12/Machine.lean) and [`Tag12.evaluation`](Tag12/Evaluation.lean).
 
 ## Tag13
 
@@ -22,7 +24,7 @@ python3 verify.py --smoke
 
 The first run needs network access for Lean 4.19.0 and two pinned upstream
 Lean source files. No Mathlib or third-party Python packages are needed.
-Use `python3 verify.py` to omit the optional Python queue cross-checks. Both commands build and replay both developments.
+Use `python3 verify.py` to omit the optional Python queue cross-checks. Both commands build and replay all three developments.
 The script fetches missing dependencies only, checks their SHA-256 digests
 and stops on a mismatch. Once the sources and toolchain are present the Lean
 checks can be run offline.
@@ -33,6 +35,7 @@ lake build
 lake env lean --run Replay.lean
 python3 smoke.py
 python3 ../experiments/tag12/check_lean.py
+python3 ../experiments/tag10/check_lean.py
 ```
 
 `Replay.lean` passes declared safe constants from each project and dependency

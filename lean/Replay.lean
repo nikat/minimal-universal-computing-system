@@ -13,13 +13,13 @@ unsafe def replayModule (imports : Array Import) (fresh : Std.HashMap Name Const
 
 unsafe def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let project ← importModules #[{module := `Tag13.All}, {module := `Tag12.All}] {}
+  let project ← importModules #[{module := `Tag13.All}, {module := `Tag12.All}, {module := `Tag10.All}] {}
   let mut total := 0
   let mut thms := 0
-  let mut required := [`Tag13.universal, `Tag13.evaluation, `Tag12.universal, `Tag12.evaluation]
+  let mut required := [`Tag13.universal, `Tag13.evaluation, `Tag12.universal, `Tag12.evaluation, `Tag10.universal, `Tag10.evaluation]
   for mod in project.header.moduleNames, info in project.header.moduleData do
     unless mod == `SixSymbol || mod == `ReversibleCounter ||
-        mod.getRoot == `Tag13 || mod.getRoot == `Tag12 do continue
+        mod.getRoot == `Tag13 || mod.getRoot == `Tag12 || mod.getRoot == `Tag10 || mod.getRoot == `Ten do continue
     let mut fresh : Std.HashMap Name ConstantInfo := {}
     for c in info.constants do
       let n := c.name

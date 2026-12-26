@@ -13,7 +13,7 @@ Theorem 1 gives the mathematical argument for universality. Theorem 7 proves a l
 - [Python implementation and instructions](../../experiments/tag10/README.md) · [Описание по-русски](../../experiments/tag10/README.ru.md)
 - [Example queues](../../experiments/tag10/examples) · [Reference runs](../../experiments/tag10/checks.txt) · [Cross-check](../../experiments/tag10/crosscheck.txt)
 - [Experiment revision cited in the manuscript](https://github.com/nikat/minimal-universal-computing-system/tree/3deba33d590c46110f231bbc593772c3140d8de8/experiments/tag10)
-- [Local Lean identities](../../lean/Tag10/Cells.lean) are uncompiled. The [Tag12 and Tag13 proofs](../natural-halting/README.md) cover those earlier tables.
+- The [complete Tag10 simulation proof](../../lean/Tag10/README.md) was checked after this draft. The archived manuscript retains its original verification status. The lower bound remains a mathematical argument.
 
 The draft is available for independent review. No external preprint identifier has been assigned here.
 

@@ -4,13 +4,13 @@ Each work has a page linking its manuscript versions to the corresponding proofs
 
 | Work | Published preprint | In preparation |
 | --- | --- | --- |
-| [Universal function evaluation with natural halting](natural-halting/README.md) | [v1 · 13 symbols](natural-halting/v1/Tag13.pdf) · [Hexagon](https://hexagonmath.org/2612.08563v1) | [v2 · 12 symbols](natural-halting/v2/README.md) |
+| [Universal function evaluation with natural halting](natural-halting/README.md) | [v1 · 13 symbols](natural-halting/v1/Tag13.pdf) · [Hexagon](https://hexagonmath.org/2612.08563v1) | [v2 · 10 symbols](natural-halting/v2/README.md) |
 
 ## Research drafts
 
 [Ten symbols suffice for universal 2-tag evaluation with natural halting](tag10/README.md) · [PDF](tag10/v1/Tag10.pdf) · [Experiments](../experiments/tag10/README.md)
 
-Tag10 has a mathematical argument and executable examples. Its formal verification is incomplete.
+The draft predates the [complete Lean verification of the simulation](../lean/Tag10/README.md). [Tag12](../lean/Tag12/README.md) is an intermediate construction.
 
 ## Repository conventions
 
