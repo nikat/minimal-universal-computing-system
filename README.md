@@ -1,5 +1,7 @@
 # Minimal Universal Computing Systems
 
+*Developed with GPT 6.3 Astra*
+
 Research by **Nikita Miropolskiy** on small universal machines, with executable examples and formal proofs in Lean.
 
 [Publications](papers/README.md) · [Lean verification](lean/README.md) · [Tag12 experiments](experiments/tag12/README.md)
