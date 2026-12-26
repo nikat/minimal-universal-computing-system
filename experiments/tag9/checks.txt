@@ -1,0 +1,11 @@
+Clock 24 cases, data pairs 128 cases, final powers 1..12 OK
+Gate cases 1092 OK
+Source histories, packing and gates: 16 OK
+All example schedules OK. Computing physical queues.
+one 14472 1024 [(570491, 1)] 608048 b literal
+zero 24072 1024 [(1041131, 0)] 1090358 b literal
+inc 25120 2048 [(2707807, 0)] 2793772 b literal
+dec 34710 2048 [(2250512, 1)] 2324684 b literal
+skip 44390 2048 [(3590323, 1)] 3664542 b literal
+six 48928 4096 [(2089233, 1)] 2233722 b literal
+two 177672 1024 [(8571371, 2)] 8807318 b literal
