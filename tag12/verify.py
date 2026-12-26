@@ -183,7 +183,7 @@ def check_decoder():
     assert decode("a"*127 + "D" + "a"*8 + "I") is None
 
 
-def check(name, slow, short):
+def check(name, slow, short, lean_word=None):
     program = example(name)
     word, period = program.encode(shorten=short)
     packed, same = program.encode(shorten=short, packed=True)
@@ -194,6 +194,9 @@ def check(name, slow, short):
     if not short:
         boot = 0
     start = packed if short else word
+    if lean_word is not None:
+        assert lean_word == start, f"Lean and Python disagree on {name}, short={short}"
+        start = lean_word
     limit = period*4
     steps, hits, last, rows = by_sweeps(word, limit)
     steps += boot
