@@ -1,18 +1,11 @@
-import Tag10.Compile
+module
+
+public import Tag10.Compile
+
+@[expose] public section
+
 namespace Tag10
 open Ten (Word step)
-
--- No stuttering at a halt. Any later observation has no configuration.
-def run : Nat → Word → Option Word
- | 0,w => some w
- | n+1,w => (step w).bind (run n)
-
-def Diverges (w : Word) := ∀ n, ∃ v, run n w = some v ∧ decode v = none
-
-def Returns (w : Word) (v : Nat) :=
-  ∃ a b, a < b ∧ (∃ u, run a w = some u ∧ decode u = some v) ∧
-    run b w = some [Ten.Letter.e] ∧ run (b+1) w = none ∧
-    ∀ n u, run n w = some u → n ≠ a → decode u = none
 
 theorem run_add (n k : Nat) (w : Word) :
     run (n+k) w = (run n w).bind (run k) := by

@@ -1,7 +1,11 @@
-import Tag10.Layout
+module
+
+public import Tag10.Layout
+
+@[expose] public section
+
 namespace Tag10
 open Ten Ten.Letter
-open SixSymbol (File)
 
 variable {n : Nat} {w : Word}
 theorem Ash.clean (h : Ash n w) : Tag10.clean w ∧ A ∉ w := by
@@ -29,7 +33,7 @@ theorem Ash.gone (h : Ash n w) (u : Bool) (odd : n%2=1) (he : exitBit u w = true
     | zero => exact ⟨rfl,rfl⟩
     | succ m ih =>
       rw [show 2*(m+1)+1 = (2*m+1)+1+1 by omega,List.replicate_succ,List.replicate_succ]
-      exact ih
+      rw [consF, consF]; exact ih
   constructor <;> simp only [he,h.one,hp.1,hp.2] <;> rfl
 
 theorem Ash.finish (h : Ash 7 w) (even : exitBit false w = false) : Walk quietWord w [e] := by

@@ -1,11 +1,13 @@
-import Tag10.Final
+module
+
+public import Tag10.Final
+
+@[expose] public section
+
 namespace Tag10
 open Ten
-open SixSymbol (File Mask differences delta adjacent past)
-open ReversibleCounter (pos)
 set_option linter.unusedSectionVars false
 
-def alphabet : Word := [.A,.d,.G,.a,.b,.t,.v,.y,.z,.e]
 theorem alphabet_size : alphabet.length = 10 ∧ alphabet.Nodup ∧ ∀ c : Letter, c ∈ alphabet :=
   ⟨rfl,by decide,by intro c;cases c <;> decide⟩
 

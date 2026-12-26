@@ -1,8 +1,12 @@
-import Tag10.Signal
-import Tag10.Erase
+module
+
+public import Tag10.Signal
+public import Tag10.Erase
+
+@[expose] public section
+
 namespace Tag10
 open Ten
-open SixSymbol (File adjust)
 set_option linter.unusedSectionVars false
 
 -- A chain of at least one step, silent up to but excluding the endpoint.
@@ -94,6 +98,7 @@ theorem run_track (t : Int) (n : Nat) (j : α) (hits : List Bool) (x z1 : File �
       have quiet : quietWord (cut (P.stream (t-1) ^^ f) v) := by
         unfold quietWord
         rw [readout hv,readValue]
+        dsimp only
         split
         · next h1 =>
           have hx : 0 < x P.mark := (h P.mark).1 (by simp)
@@ -102,7 +107,7 @@ theorem run_track (t : Int) (n : Nat) (j : α) (hits : List Bool) (x z1 : File �
         · rfl
       have m := physical tr (hv.front (by rw [P.mark_gap]; decide)) (clean_off hv.clean)
       have h1 : P.Here (t+1) (f ^^ hit) x1 (cut (p ^^ hit) v1) :=
-        ⟨_,hv1,by simp [p,Bool.xor_assoc]⟩
+        ⟨_,hv1,by simp [p]⟩
       obtain ⟨w1,hw1,wa,_⟩ := ih (t+1) hs x1 (f ^^ hit) _ (fun i => by
         rw [show t+1-8*(P.D i:Int) = t-8*(P.D i:Int)+1 by omega]
         unfold x1 r p; rw [P.sign_eq]; exact (h i).2.2.2) h1

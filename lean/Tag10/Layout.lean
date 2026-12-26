@@ -1,7 +1,11 @@
-import Tag10.Blocks
+module
+
+public import Tag10.Blocks
+
+@[expose] public section
+
 namespace Tag10
 open Ten Ten.Letter
-open SixSymbol (Mask File adjust)
 
 structure Board (α : Type) where
   g : Mask
@@ -12,8 +16,8 @@ variable {α : Type} {B : Board α} {t : Int} {i : Nat} {w : Word}
     {xs : List α} {x : File α}
 
 inductive Fits (B : Board α) (t : Int) (x : File α) : Nat → List α → Word → Prop
- | last {i w} (lt : i < B.len) (c : Chain B.g t i B.len w) : Fits B t x i [] w
- | next {i j js c w} (lt : i < B.gap j) (ch : Chain B.g t i (B.gap j) c)
+ | last {i : Nat} {w : Word} (lt : i < B.len) (c : Chain B.g t i B.len w) : Fits B t x i [] w
+ | next {i : Nat} {j : α} {js : List α} {c w : Word} (lt : i < B.gap j) (ch : Chain B.g t i (B.gap j) c)
     (rest : Fits B t x (B.gap j) js w) :
     Fits B t x i (j::js) (c ++ (counter (x j) ++ w))
 
@@ -105,13 +109,13 @@ theorem readout {j o} (h : Fits B t x 0 (j::o::xs) w) (u : Bool) :
         | nil => rfl
         | cons _ _ => simp_all [cut]
     unfold decode
-    rw [if_pos ⟨head,ok⟩,ch.sep lt u 0, (counter_text _).2]
+    rw [ite_eq_left ⟨head,ok⟩,ch.sep lt u 0, (counter_text _).2]
     cases rest with
     | @next _ _ _ c2 w2 lt2 ch2 rest2 =>
       have sp := ch2.sep lt2 false (2^(x j+3)) (counter (x o) ++ w2)
       obtain ⟨s,hx⟩ := rest2.sep (2^(x o+3))
       simp only [cut,Bool.false_eq_true,↓reduceIte] at sp
-      simp [sp,(counter_text _).2,hx,Nat.ne_of_gt (Nat.two_pow_pos _)]
+      simp [sp,(counter_text _).2,hx]
 
 def under (x : Nat) (q : Bool) := q && (x == 0)
 def sign (B : Board α) (t : Int) (p : Bool) (j : α) := lane B.g t p (B.gap j)

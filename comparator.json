@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["Tag10.alphabet_size", "Tag10.simulation"],
+  "definition_names": ["Tag10.encode"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

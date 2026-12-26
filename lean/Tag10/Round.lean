@@ -1,6 +1,10 @@
-import Tag10.Gate
+module
+
+public import Tag10.Gate
+
+@[expose] public section
+
 namespace Tag10
-open SixSymbol (File Gate Change adjust applyChange)
 set_option linter.unusedSectionVars false
 
 theorem unchanged {α} [DecidableEq α] (g : Gate α) (x : File α) (h : ∀ j, g.changes j = .stay) :
@@ -68,7 +72,7 @@ theorem round (b : Nat) (hb : b<P.rounds) (x z1 : File α) (key : α)
       · intro h; subst i
         have := P.Dpos key
         rw [P.first] at hi
-        unfold val; rw [if_neg (by omega)]
+        unfold val; rw [ite_eq_right (by omega)]
         exact activeMark
       · intro g on e1
         rw [single _ hr g on] at e1
@@ -92,7 +96,7 @@ theorem round (b : Nat) (hb : b<P.rounds) (x z1 : File α) (key : α)
   have hk := P.Dsmall key
   have h := all P.width (by omega) (by omega)
   rw [show cur P.width = ↑((b+1)*P.width:Nat) by simp [cur,Nat.succ_mul],
-      show val P.width=z1 by unfold val; rw [if_pos (by omega)],base] at h
+      show val P.width=z1 by unfold val; rw [ite_eq_left (by omega)],base] at h
   exact h
 
 theorem execute_round {b : Nat} (x : File α) (pos : 0<x P.mark) (hb : b < P.rounds)

@@ -1,0 +1,19 @@
+name = "TagTen"
+version = "2.0.0"
+defaultTargets = ["Tag10", "Challenge", "Solution", "Examples"]
+
+[[lean_lib]]
+name = "Tag10"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
+
+[[lean_lib]]
+name = "Examples"
+srcDir = "lean"

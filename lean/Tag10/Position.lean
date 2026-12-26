@@ -1,9 +1,11 @@
-import Tag10.Layout
-import ReversibleCounter
+module
+
+public import Tag10.Layout
+
+@[expose] public section
+
 namespace Tag10
-open SixSymbol (Enum Mask File Gate Change)
 set_option linter.unusedSectionVars false
-open ReversibleCounter (pos pos_inj pos_lt)
 
 -- One slot contains eight consecutive commands. At the start of a slot
 -- the selected register has offset zero, and the others have offset two.
@@ -108,7 +110,7 @@ theorem loc_small {s : Int} (h : -↑P.width < s) (l : s < P.width)
     (e : P.loc s = 0) : s=0 := by
   by_cases k : 0 ≤ s
   · rwa [loc,Int.emod_eq_of_lt k l] at e
-  have eq : P.loc (s+P.width) = 0 := by simp [loc,Int.add_emod,show s % (P.width:Int) = 0 from e]
+  have eq : P.loc (s+P.width) = 0 := by simp [loc,show s % (P.width:Int) = 0 from e]
   rw [loc,Int.emod_eq_of_lt (by omega) (by omega)] at eq; omega
 
 theorem diff_unique (z : Int) {i j k l}
@@ -134,7 +136,7 @@ theorem loc_period (s : Int) : P.loc (s + P.slots) = P.loc s := by
 theorem row_period (s : Int) : P.row (s + P.slots) = P.row s := by
   have := P.width_pos
   simp only [row,slots,Int.natCast_mul,Int.add_mul_ediv_right _ _ (show (P.width:Int) ≠ 0 by omega)]
-  simp [Int.add_emod]
+  simp
 
 theorem coords {b k : Nat} (hb : b < P.rounds) (hk : k < P.width) :
     P.loc (↑(b*P.width+k:Nat)) = k ∧ P.row (↑(b*P.width+k:Nat)) = b := by

@@ -1,42 +1,25 @@
-# Tag10 · one report, then natural halting
+# Tag10 · one report followed by natural halting
 
-[Table](Cells.lean) · [Main theorem](Machine.lean) · [Evaluation](Evaluation.lean) · [Python examples](../../experiments/tag10/README.md) · [Paper · v2](../../papers/natural-halting/v2/Tag10.pdf)
+[Paper v2](../../papers/natural-halting/v2/README.md) · [Build and verification](../README.md) · [Experiments](../../experiments/tag10/README.md)
 
-A step of this ordinary 2-tag system removes two letters and appends the production of the first. A word of length zero or one has no successor. The ten productions and the decoder are fixed. Only the initial word depends on the source machine, its input and its designated output register.
+## What to check
 
-## What Lean proves
+Read [Challenge.lean](../../Challenge.lean) for the full mathematical statement. The queue is a finite list. A step deletes its first two letters and appends the production of the first. A queue with fewer than two letters has no successor.
 
-For every standard deterministic counter machine, register file and output register, [`Tag10.universal`](Machine.lean) proves two equivalences.
+- **`Tag10.alphabet_size`** proves that the list of ten letters covers the alphabet exactly once.
+- **`Tag10.simulation`** proves two equivalences. A finite machine execution returns a value in the selected register exactly when the decoder reports that value at a unique time and the queue later halts at the singleton `e`. Absence of a finite output is equivalent to an infinite run with no reports. These statements quantify over every individual tag step.
 
-- The source halts with value `v` in the output register if and only if the encoded word satisfies `Returns w v`.
-- The source never halts if and only if the encoded word satisfies `Diverges w`.
+The source machine has finitely many states, transitions and natural-valued registers. Each transition tests one register for zero or positivity, then changes each register by at most one. At every nonhalting configuration, exactly one transition must be enabled and no decrement may underflow. Ordinary single-register instructions fit this model. Complementary guards implement an unconditional transition. The halt state takes priority over any outgoing edge.
 
-[Returns](Execution.lean) requires a report at exactly one step `a`. At a later step `b` the word is precisely `[e]`, with no successor. Every other reachable word, including the final singleton, is silent. [Diverges](Execution.lean) requires a word and a silent decoder at every natural step index. The time index is an argument of the run function. The [decoder](Trace.lean) receives just the current word.
+[Solution.lean](../../Solution.lean) supplies the only missing definition, `Tag10.encode`. It compiles the finite transition table and prepares a clock and an initial register layout. It receives the program, input and output register. It receives neither an answer nor a halting witness. The same encoder must satisfy both equivalences for all standard programs. The production table, decoder, source semantics and observations are fully specified in the Challenge.
 
-[`Tag10.evaluation`](Evaluation.lean) transfers any graph realized by a fixed standard machine with two numerical inputs. Choose distinct registers for program and argument. The classical existence of a universal counter-machine interpreter is external to this development, as for Tag12 and Tag13. No lower bound on alphabet size is assumed or proved here.
+## Proof guide
 
-## Following the proof
+1. [Spec](Spec.lean) gives the definitions used by the proof. [Cells](Cells.lean), [Trace](Trace.lean) and [Blocks](Blocks.lean) connect calculations on sweeps to literal steps.
+2. [Layout](Layout.lean) and [Erase](Erase.lean) track the readout and erasure. [Position](Position.lean) and [Signal](Signal.lean) assign control bits on a single periodic stream.
+3. [Run](Run.lean), [Gate](Gate.lean) and [Round](Round.lean) implement a program of guarded updates. [Final](Final.lean), [Seed](Seed.lean) and [Compile](Compile.lean) supply the initial word and the final reporting phase.
+4. [Routing](Routing.lean) and [History](History.lean) implement the source transitions with reversible control and two history registers. [Simulation](Simulation.lean) accounts for finite runs and arbitrarily long silent prefixes. [Execution](Execution.lean) relates the paths to individual time indices.
 
-| Step | Modules |
-| --- | --- |
-| Check the local projections and turn them into literal pair deletions, including odd boundaries | [Cells](Cells.lean), [Trace](Trace.lean), [Blocks](Blocks.lean) |
-| Track live words, the report and the two erasure commands | [Layout](Layout.lean), [Erase](Erase.lean) |
-| Separate the shifted prescriptions on one periodic stream | [Position](Position.lean), [Signal](Signal.lean) |
-| Follow each track, implement gated changes and compose a period | [Run](Run.lean), [Gate](Gate.lean), [Round](Round.lean) |
-| Prove the unique report and the halt, and construct the initial clock bits | [Final](Final.lean), [Seed](Seed.lean), [Compile](Compile.lean) |
-| Recover every physical time step and compile standard machines through the reversible simulation | [Execution](Execution.lean), [Machine](Machine.lean) |
-| Transfer the graph and check concrete source machines | [Evaluation](Evaluation.lean), [Examples](Examples.lean) |
+The [earlier formalization](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag10) used external Lean files for the machine reduction. This version ports the queue proof and proves the reduction locally. It draws on the clock and reversible simulation ideas of [Lancelot de Ferrière](https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2). The new encoder can produce different starting words.
 
-The machine proof adapts the [Tag12 reduction](../Tag12/Machine.lean). Both use the same [pinned sources](../README.md#provenance) for the register machines, reversible simulation and gate lists. The Tag10 queue proof uses its own ten productions throughout.
-
-## Reproduce
-
-With Lean 4.19.0 via elan and Python 3.10 or newer, run from the repository root with assertions enabled.
-
-```sh
-python3 lean/verify.py --smoke
-```
-
-This checks both upstream digests, builds all three developments and [replays the declarations](../Replay.lean) in the Lean kernel. [All.lean](All.lean) prints the axiom dependencies. The two main theorems use only `propext`, `Classical.choice` and `Quot.sound`. Omit `--smoke` to run just the formal checks.
-
-The [Lean examples](Examples.lean) include increment and divergence for arbitrary natural inputs. Separately, [Smoke10.lean](../Smoke10.lean) emits seven small gate-level inputs. [check_lean.py](../../experiments/tag10/check_lean.py) compares them letter by letter with both Python encoders and the saved inputs, then runs the test cases. It uses literal steps for `return1` and sweep checks for the others. The finite prefix of `loop` only tests the simulator. To run literal steps on all seven examples use `python3 experiments/tag10/verify.py --literal`.
+The proof covers the counter-machine simulation used in Theorem 1. The paper also invokes classical universality of counter machines. This project does not formalize that result, a computability theory for acceptable numberings or the paper's lower bounds.

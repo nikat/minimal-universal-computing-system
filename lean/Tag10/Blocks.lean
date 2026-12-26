@@ -1,8 +1,12 @@
-import Tag10.Trace
-import SixSymbol
+module
+
+public import Tag10.Trace
+public import Tag10.Foundation
+
+@[expose] public section
+
 namespace Tag10
 open Ten Ten.Letter
-open SixSymbol (Mask differences delta adjust File)
 
 def tiles : Nat → Word
   | 0 => []
@@ -13,7 +17,7 @@ def counter (n : Nat) := tiles (2^n)
 theorem plus (n : Nat) (p k : Bool) :
     Triple false p k (tiles n) false p k (if kill p k then [] else tiles (2*n)) := by
   induction n with
-  | zero => simp only [Nat.mul_zero,tiles,ite_self]; constructor <;> simp [F,tiles,exitBit]
+  | zero => simp only [tiles,ite_self]; constructor <;> simp [F,exitBit]
   | succ n ih =>
     have h : Triple false p k W false p k (if kill p k then [] else W ++ W) := by
       refine ⟨rfl, ?_, ?_, (data_out p k).1⟩
@@ -66,7 +70,7 @@ theorem pad_eq (g t i) : padding g t i = mask g (t-1) i := by
   simp [delta]
 
 theorem lane_zero (g t f) : lane g t (g t ^^ f) 0 = (g (t-1) ^^ f) := by
-  simp [lane,mask,differences,delta,Bool.xor_assoc,Bool.xor_left_comm,Bool.xor_comm]
+  simp [lane,mask,differences,delta,Bool.xor_left_comm,Bool.xor_comm]
 
 inductive Chain (g : Mask) (t : Int) : Nat → Nat → Word → Prop
  | nil (i) : Chain g t i i []

@@ -1,8 +1,5 @@
-# Generated Lean files and verified upstream sources
-lean/.lake/
-lean/lake-manifest.json
-lean/SixSymbol.lean
-lean/ReversibleCounter.lean
+# Lake builds, local test data and Python caches
+.lake/
 *.olean
 *.ilean
 __pycache__/

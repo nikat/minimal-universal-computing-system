@@ -1,4 +1,8 @@
-import Tag10.Cells
+module
+
+public import Tag10.Cells
+
+@[expose] public section
 
 namespace Tag10
 open Ten Ten.Letter
@@ -44,27 +48,6 @@ theorem Move.join {ok : Word → Prop} {u w x} (h : Move ok u w)
   obtain ⟨t',ht,g'⟩ := g
   exact ⟨s,hs,h'.trans (.push hw ht g')⟩
 
-def banned : Letter → Bool
- | .d | .G | .b | .t => true
- | _ => false
-
-def scan : Nat → Word → List Nat
- | _, [] => []
- | n, .a :: r => scan (n+1) r
- | n, .A :: r => (if n = 0 then [] else [n]) ++ scan 0 r
- | n, _ :: r => scan n r
-
-def readValue (x y : Nat) :=
-  let v := (y.log2-5)/4
-  if x = 8 ∧ y = 2^(4*v+5) then some v else none
-
-def decode (w : Word) : Option Nat :=
-  if w.head? = some A ∧ w.any banned = false then
-    match scan 0 w with
-    | x::z1::_ => readValue x z1
-    | _ => none
-  else none
-
 def quietWord (w : Word) := decode w = none
 def Reports (w : Word) (v : Nat) := ∃ x y, Walk quietWord w x ∧ decode x = some v ∧
     step x = some y ∧ Walk quietWord y [e]
@@ -108,7 +91,7 @@ theorem sweep {q w} (h : Start (cut q w)) :
     Move quietWord (cut q w) (cut (exitBit q w) (F q w)) := by
   cases q <;> cases w with
   | nil => obtain ⟨_,_,_,h,_⟩ := h; contradiction
-  | cons x xs => exact h.go
+  | cons x xs => cases xs <;> exact h.go
 
 theorem avoids (x y' : Letter) (ok : ∀ c, c ≠ x → y' ∉ prod c) (xs : Word) (q : Bool)
     (hx : x ∉ xs) : y' ∉ F q xs := by

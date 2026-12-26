@@ -2,68 +2,56 @@
 
 *Developed with GPT 6.3 Astra*
 
-Research by **Nikita Miropolskiy** on small universal machines, with executable examples and formal proofs in Lean.
+Research by **Nikita Miropolskiy** on small universal machines.
 
-[Publications](papers/README.md) · [Lean verification](lean/README.md) · [Tag10 experiments](experiments/tag10/README.md) · [Русское описание](experiments/tag10/README.ru.md)
+[Publications](papers/README.md) · [Lean proofs](lean/README.md) · [Experiments](experiments/tag10/README.md) · [По-русски](experiments/tag10/README.ru.md)
 
-## Tag10 · ten symbols and one report
+## A 10-symbol 2-tag system for universal function evaluation with natural halting
 
-[A 10-symbol 2-tag system for universal function evaluation with natural halting](papers/natural-halting/v2/README.md) improves [Cappallo's upper bound](https://hexagonmath.org/2612.00127v2) from 15 symbols to 10. One periodic bit stream controls all counters. On a terminating run the decoder reads the answer from the current word exactly once. The queue then halts at a single `e`. On a divergent run the decoder stays silent forever.
+**Version 2 · 26 December 2026** · [PDF](papers/natural-halting/v2/Tag10.pdf) · [LaTeX](papers/natural-halting/v2/main.tex) · [Version history](papers/natural-halting/README.md)
 
-[Read the paper](papers/natural-halting/v2/Tag10.pdf) · [LaTeX](papers/natural-halting/v2/main.tex) · [Lean proof](lean/Tag10/README.md) · [Reproduce the examples](experiments/tag10/README.md)
+The same ten productions work for every input program. Each step removes the first two letters and appends the production of the first. If the program returns a number, a fixed decoder reads it from exactly one word. The queue later halts at the single letter `e`. If the program runs forever, the decoder stays silent.
 
-Lean verifies the complete simulation of standard deterministic counter machines. The paper also proves that ten symbols are necessary for two restricted classes of three-sweep constructions. The unrestricted minimum remains open.
+This improves [Cappallo's upper bound](https://hexagonmath.org/2612.00127v2) from 15 letters to 10. The paper also proves that two restricted classes of three-sweep constructions require ten letters. The unrestricted minimum remains open.
 
-## Publications
+| Construction | Manuscript or notes | Formal proof |
+| --- | --- | --- |
+| **Tag10** | [Version 2](papers/natural-halting/v2/README.md) | [Lean 4.37.1](Solution.lean) · [Proof guide](lean/Tag10/README.md) |
+| Tag12 | [Intermediate construction](experiments/tag12/proof.md) | [Lean 4.19.0](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag12) |
+| Tag13 | [Version 1](papers/natural-halting/v1/Tag13.pdf) · [Hexagon 2612.08563v1](https://hexagonmath.org/2612.08563v1) | [Lean 4.19.0](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag13) |
 
-### [Universal function evaluation with natural halting](papers/natural-halting/README.md)
+## Verify Tag10
 
-How small can a fixed alphabet be if an ordinary 2-tag system must compute an arbitrary partial function, report the answer from a single word and then halt by running out of pairs?
+[Statement](Challenge.lean) · [Solution](Solution.lean) · [Examples](lean/Examples.lean) · [Comparator](comparator.json) · [Palomar metadata](formalization.yaml)
 
-| Version | Status | Alphabet | Materials | Lean 4.19.0 |
-| --- | --- | ---: | --- | --- |
-| [v2](papers/natural-halting/v2/README.md) | GitHub · 26 December 2026 | 10 | [PDF](papers/natural-halting/v2/Tag10.pdf) · [LaTeX](papers/natural-halting/v2/main.tex) | Verified · [Tag10](lean/Tag10/README.md) |
-| [v1](papers/natural-halting/README.md#version-1) | [Hexagon 2612.08563v1](https://hexagonmath.org/2612.08563v1) · 26 December 2026 | 13 | [PDF](papers/natural-halting/v1/Tag13.pdf) · [LaTeX](papers/natural-halting/v1/main.tex) | Verified · [Tag13](lean/README.md#the-tag13-model) |
+Lean verifies the ten-letter alphabet and the simulation of every standard deterministic counter machine, including the unique report, subsequent halt and silent divergence. The paper uses the classical existence of a universal counter-machine interpreter. That existence result and the lower bounds lie outside the formal proof.
 
-The [first version](papers/natural-halting/v1/Tag13.pdf) used 13 symbols. [Tag12](lean/Tag12/README.md) is an intermediate construction with paired clocks and a six-command zero test. Both permit multiple agreeing reports. The [Tag10 proof guide](lean/Tag10/README.md) explains the stronger output guarantee and how the classical universality of register machines enters the argument.
+Install [elan](https://lean-lang.org/install/) and run the following at the repository root. The project uses only Lean 4.37.1 and its standard library.
 
-## Reproduce the results
+```sh
+lake build
+```
 
-For two Tag10 examples, run the literal queue simulator from the repository root with Python 3.10 or newer.
+The three expected `sorry` warnings mark the declarations in the independent Challenge. The solution supplies the encoder and both proofs. To compare the declarations and replay the proof with Lean, NanoDa and con-ron on Linux with bubblewrap, run
+
+```sh
+python3 scripts/check_comparator.py
+```
+
+The [verification guide](lean/README.md) explains the checks and how to reproduce the earlier Lean revision cited by the paper.
+
+## Run the experiments
+
+With Python 3.10 or newer, run two examples by literal pair deletion.
 
 ```sh
 python3 experiments/tag10/verify.py --literal return1 plus
 ```
 
-### Standalone Tag10 proof for Palomar
+See [Tag10](experiments/tag10/README.md) for the full table, inputs and independent encoder checks, and [Tag12](experiments/tag12/README.md) for the earlier construction.
 
-The [`palomar-tag10` branch](https://github.com/nikat/minimal-universal-computing-system/tree/palomar-tag10) contains a self-contained Lean 4.37.1 project with a [statement](https://github.com/nikat/minimal-universal-computing-system/blob/palomar-tag10/Challenge.lean) and [proof](https://github.com/nikat/minimal-universal-computing-system/blob/palomar-tag10/Solution.lean) for Comparator. It proves the counter-machine simulation with a local implementation of the reversible reduction. The paper's lower bounds and the classical universality of counter machines are outside this formalization.
+## Credits and license
 
-### All three proofs
+The clock and reversible simulation build on [UT6](https://esolangs.org/wiki/UT6) and [Lancelot de Ferrière's work](https://github.com/wraitii/tag-systems). [Provenance](formalization.yaml) records the sources and AI assistance with the construction, manuscript, proofs and tests.
 
-Install [elan](https://lean-lang.org/install/) and Python 3.10 or newer. From the repository root run
-
-```sh
-python3 lean/verify.py --smoke
-```
-
-This checks the two pinned upstream sources, builds Tag10, Tag12 and Tag13, replays the proofs in Lean's kernel and checks thirteen example queues. Omit `--smoke` to skip the simulations. The first run requires network access.
-
-To run the Tag12 experiments with Python alone, use
-
-```sh
-python3 experiments/tag12/verify.py
-python3 experiments/tag12/verify.py --short --literal id1 inc
-```
-
-See the [experiment guide](experiments/tag12/README.md#reproduce) for input sizes, report times and halting steps, and the [publication archive](papers/README.md) for version history and source files.
-
-## Credits
-
-The clock method and reversible simulation build on [UT6](https://esolangs.org/wiki/UT6) and Lancelot de Ferrière's [tag-systems](https://github.com/wraitii/tag-systems). The [provenance notes](lean/README.md#provenance) identify the upstream results and source revision. OpenAI ChatGPT assisted with the constructions, manuscript, Lean proofs and tests under the contributor's direction.
-
-## License
-
-© 2026 Nikita Miropolskiy. The original papers, Lean proofs, code, examples and documentation in this repository are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE).
-
-External dependencies retain their own terms. In particular, [`lean/verify.py`](lean/verify.py) downloads two [upstream Lean files](lean/README.md#provenance) separately.
+© 2026 Nikita Miropolskiy. The original papers, proofs, code, examples and documentation are licensed under [CC BY 4.0](LICENSE). The two [external Lean sources](lean/README.md#provenance) used by the historical verifier retain their own terms.

@@ -12,7 +12,7 @@ def main():
     root = Path(__file__).resolve().parent
     words = check_output(
         ["lake", "env", "lean", "-s", "65536", "--run", "Smoke10.lean"],
-        cwd=root.parent.parent / "lean", text=True,
+        cwd=root.parent.parent / ".lake" / "legacy" / "lean", text=True,
     ).splitlines()
     for (name, (program, _, _)), word in zip(cases.items(), words, strict=True):
         archived = (root / "examples" / (name + ".txt")).read_text().strip()

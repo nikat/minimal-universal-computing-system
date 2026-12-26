@@ -1,7 +1,11 @@
-import Tag10.Seed
+module
+
+public import Tag10.Seed
+
+@[expose] public section
+
 namespace Tag10
 open Ten
-open SixSymbol (Gate Code File Change Enum Executes applyChange)
 open Plan (normal)
 set_option linter.unusedSectionVars false
 
@@ -64,7 +68,7 @@ theorem extra {gs : Code α} {x z : File α} (h : Executes gs x z) : Executes (e
 
 theorem update (g : Gate α) (x : File α) :
     (liftGate g).update (withMark x 1) = withMark (g.update x) 1 := by
-  funext i; cases i <;> simp [Gate.update,liftGate,withMark,Option.elim,applyChange]
+  funext i; cases i <;> by_cases h : x g.test = 0 <;> simp [Gate.update,liftGate,withMark,Option.elim,applyChange,h] <;> rfl
 
 theorem allowed {g : Gate α} {x} (h : g.valid x) :
     (liftGate g).valid (withMark x 1) := by
@@ -76,7 +80,7 @@ theorem allowed {g : Gate α} {x} (h : g.valid x) :
 theorem stop_update (q : α) (x : File α) :
     (finish q).update (withMark x 1) = withMark x (if x q=0 then 0 else 1) := by
   funext i
-  cases i <;> simp [Gate.update,finish,withMark,Option.elim,applyChange]
+  cases i <;> by_cases h : x q = 0 <;> simp [Gate.update,finish,withMark,Option.elim,applyChange,h]
 
 theorem stop_allowed (q : α) (x : File α) : (finish q).valid (withMark x 1) := by
   intro i; cases i <;> simp [withMark,finish,Option.elim]
@@ -138,12 +142,12 @@ theorem lap (ex : Executes gs x z) (h : Here ls o gs q x w) :
 theorem next_lap (ex : Executes gs x z) (nz : z q ≠ 0) (h : Here ls o gs q x w) :
     ∃ v, Here ls o gs q z v ∧ Goes w v := by
   have he := lap ex h
-  rwa [if_neg nz] at he
+  rwa [ite_eq_right nz] at he
 
 theorem final_lap (ex : Executes gs x z) (hz : z q=0) (h : Here ls o gs q x w) :
     Reports w (z o) := by
   obtain ⟨v,hv,g⟩ := lap ex h
-  rw [if_pos hz] at hv
+  rw [ite_eq_left hz] at hv
   let P := plan ls o gs q
   have off (a : Gate (Option α)) (ha : P.action 1=some a) : a.test ≠ P.mark := by
     have hm : some a ∈ P.gates := by
@@ -159,7 +163,7 @@ theorem final_lap (ex : Executes gs x z) (hz : z q=0) (h : Here ls o gs q x w) :
     rcases hm with ⟨b,_,hb⟩|hb
     · cases b with
       | none => contradiction
-      | some t => cases Option.some.inj hb; exact Option.noConfusion
-    · cases Option.some.inj hb; exact Option.noConfusion
+      | some t => cases Option.some.inj hb; simp [P,plan,liftGate]
+    · cases Option.some.inj hb; simp [P,plan,finish]
   exact (P.end_run hv rfl off).pre g.walk
 end Tag10

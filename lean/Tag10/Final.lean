@@ -1,7 +1,11 @@
-import Tag10.Round
+module
+
+public import Tag10.Round
+
+@[expose] public section
+
 namespace Tag10
 open Ten
-open SixSymbol (File Gate Change Mask differences delta)
 set_option linter.unusedSectionVars false
 
 theorem diff_period {m : Mask} {L : Int} (h : ∀ t, m (t+L) = m t) (n : Nat) (t : Int) :
@@ -97,17 +101,20 @@ theorem end_run {w x} (h : P.Here 0 false (normal x) w) (zero : x P.mark=0)
   obtain ⟨g8,g0,g9,g2⟩ := P.fire_bits
   have g7 : lane P.stream 8 true 7 = true := by
     change (true ^^ differences (2^3) P.stream 8) = true
-    rw [SixSymbol.differences_pow]
+    rw [Tag10.differences_pow]
     change (true ^^ (P.stream 8 ^^ P.stream 0)) = true
     rw [g8,g0];rfl
   have sync : lane P.stream (8+1) true 0 = false := by
     change (true ^^ (P.stream 9 ^^ P.stream 8)) = false
     rw [g9,g8];rfl
   have eq : lane P.stream (8+1+1) false 0 = lane P.stream (8+1+1) false 7 := by
-    change (false ^^ (P.stream 10 ^^ P.stream 9)) = (false ^^ differences (2^3) P.stream 10)
-    rw [SixSymbol.differences_pow]
-    change _ = (false ^^ (P.stream 10 ^^ P.stream 2))
-    rw [g9,g2]
+    suffices ∀ m : Mask, m 9 = false → m 2 = false →
+        lane m (8+1+1) false 0 = lane m (8+1+1) false 7 from this _ g9 g2
+    intro m h9 h2
+    change (false ^^ (m 10 ^^ m 9)) = (false ^^ differences (2^3) m 10)
+    rw [Tag10.differences_pow]
+    change _ = (false ^^ (m 10 ^^ m 2))
+    rw [h9,h2]
   have long := P.long
   have wide := P.width_pos
   have er := wipe hv P.mark_gap (show P.len%2=0 by rw [length_eq];omega)
@@ -122,6 +129,6 @@ theorem end_run {w x} (h : P.Here 0 false (normal x) w) (zero : x P.mark=0)
   rw [hcut] at m
   refine ⟨cut (P.stream (8-1) ^^ false) v,v1,m.walk,?_,step1,q⟩
   rw [readout hv,h0,h1,readValue,Nat.log2_two_pow]
-  simp [show (4*x P.out+2+3-5)/4 = x P.out by omega,show 4*x P.out+2+3=4*x P.out+5 by omega]
+  simp [show 4*x P.out+2+3=4*x P.out+5 by omega]
 end Plan
 end Tag10

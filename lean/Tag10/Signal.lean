@@ -1,6 +1,10 @@
-import Tag10.Position
+module
+
+public import Tag10.Position
+
+@[expose] public section
+
 namespace Tag10
-open SixSymbol (Change Mask Gate File differences differences_pow)
 set_option linter.unusedSectionVars false
 
 def slice (m : Mask) (t : Int) : Nat → List Bool
@@ -91,7 +95,7 @@ theorem cmd_period (s : Int) : P.cmd (s+P.slots) = P.cmd s := by
 theorem period (t : Int) : P.stream (t+P.len) = P.stream t := by
   have ht : t+(P.len:Int)=t+(P.slots:Int)*8 := by rw [length_eq,Int.natCast_mul];rfl
   unfold stream
-  simp only [ht,Int.add_mul_ediv_right _ _ (by decide : (8:Int) ≠ 0),Int.add_mul_emod_self,
+  simp only [ht,Int.add_mul_ediv_right _ _ (by decide : (8:Int) ≠ 0),Int.add_mul_emod_self_right,
     cmd_period,tail,loc_period, show t/8+↑P.slots+1=t/8+1+↑P.slots by omega]
 
 theorem last (t : Int) (p : Bool) : lane P.stream t p P.len = p := by
@@ -101,14 +105,14 @@ theorem last (t : Int) (p : Bool) : lane P.stream t p P.len = p := by
     rw [Int.sub_add_cancel] at hp
     unfold len at hp; push_cast at hp; simpa using (congrArg (fun x => P.stream s ^^ x) hp.symm).trans (Bool.xor_self _)
   rw [lane,mask,delta_tail]
-  simp [SixSymbol.delta,hz]
+  simp [Tag10.delta,hz]
 
 theorem sample (s : Int) (k : Nat) (h : k < 8) :
     P.stream (8*s+k) = (pulse (P.cmd s) ++ P.tail s)[k]?.getD false := by
   unfold stream
   have le : (k:Int) < 8 := by omega
   simp only [show 8*s+↑k = ↑k+s*8 by omega,Int.add_mul_ediv_right _ _ (by decide : (8:Int) ≠ 0),
-    Int.add_mul_emod_self,Int.emod_eq_of_lt (by omega) le,Int.ediv_eq_zero_of_lt (by omega) le,
+    Int.add_mul_emod_self_right,Int.emod_eq_of_lt (by omega) le,Int.ediv_eq_zero_of_lt (by omega) le,
     Int.zero_add]
   rfl
 
@@ -129,14 +133,14 @@ theorem samples (s : Int) : slice P.stream (8*s) 6 = pulse (P.cmd s) ∧
 
 theorem sign_eq (t : Int) (j : α) (f : Bool) :
     sign P.board t (P.stream t ^^ f) j = (P.stream (t-8*P.D j) ^^ f) := by
-  have hp : 8*P.D j = 2^(3+2*ReversibleCounter.pos j P.keys.items) := by
+  have hp : 8*P.D j = 2^(3+2*Tag10.pos j P.keys.items) := by
     rw [Nat.pow_add,Nat.pow_mul _ 2]; rfl
   have := P.Dpos j
   change ((P.stream t ^^ f) ^^ differences (8*P.D j - 1 + 1) P.stream t) = _
   rw [show 8*P.D j - 1 + 1 = 8*P.D j by omega,hp,differences_pow]
   have he := congrArg (fun n : Nat => (n:Int)) hp
-  simp only [Int.natCast_mul,Int.natCast_pow] at he
+  simp only [Int.natCast_mul] at he
   rw [← he]
-  simp [Bool.xor_assoc,Bool.xor_left_comm,Bool.xor_comm]
+  simp [Bool.xor_left_comm,Bool.xor_comm]
 end Plan
 end Tag10

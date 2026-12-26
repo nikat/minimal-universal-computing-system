@@ -1,27 +1,12 @@
--- Lean 4, finite lemmas only. No upstream files required.
--- The projection syntax follows Tag13.Basic.
-import Std
-namespace Ten
-inductive Letter where
-  | A | d | G | a | b | t | v | y | z | e
-  deriving DecidableEq, Repr
-open Letter
-abbrev Word := List Letter
-def prod : Letter → Word
-  | A => [d,v,d,d,e,v,e,z,e,y,e,y]
-  | d => [G]
-  | G => [A,A,e,v,e,v,e,v,e,v]
-  | a => [b]
-  | b => [t]
-  | t => [a,a,y,a,a,e,a,e,a,e,y,e,a,e,a,e]
-  | v => [y]
-  | y => [z]
-  | z => [e]
-  | e => []
+module
 
-def step : Word → Option Word
-  | x :: _ :: xs => some (xs ++ prod x)
-  | _ => none
+public import Tag10.Spec
+
+@[expose] public section
+
+namespace Ten
+open Letter
+
 def F : Bool → Word → Word
   | _, [] => []
   | false, [c] => prod c

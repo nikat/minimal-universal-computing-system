@@ -4,7 +4,7 @@
 
 Tag10 is a ten-symbol ordinary 2-tag evaluator. A step deletes the first two letters and appends the production of the first. The queue stops when fewer than two letters remain. The construction gives exactly one correct report from the current word on a terminating run, followed by a halt at a single `e`. On a divergent run the decoder must stay silent at every step.
 
-**Lean verification.** The [proof guide](../../lean/Tag10/README.md) covers the general reduction. Run `python3 lean/verify.py --smoke` from the repository root to replay the proofs and [compare](check_lean.py) the seven Lean inputs with the Python encoders and archived examples. Sections 9–13 of the [paper (v2)](../../papers/natural-halting/v2/Tag10.pdf) give separate mathematical proofs of the two restricted lower bounds.
+**Lean verification.** The [proof guide](../../lean/Tag10/README.md) covers the current Lean 4.37.1 reduction. Run `lake build` from the repository root to check it. Use `python3 lean/verify.py --smoke` to replay the Lean 4.19.0 proofs cited in the paper and [compare](check_lean.py) the seven Lean inputs with the Python encoders and archived examples. Sections 9–13 of the [paper (v2)](../../papers/natural-halting/v2/Tag10.pdf) give separate mathematical proofs of the two restricted lower bounds.
 
 ## The ten rules
 

@@ -1,6 +1,10 @@
-import Tag10.Run
+module
+
+public import Tag10.Run
+
+@[expose] public section
+
 namespace Tag10
-open SixSymbol (File Gate Change adjust applyChange)
 set_option linter.unusedSectionVars false
 def height (v : Nat) (here : Bool) := 4*v + (if here then 0 else 2)
 def flips (b : Bool) := [b,b,false,false,b,b]
@@ -32,7 +36,7 @@ theorem track_other (n v : Nat) (p c : Change) (g : Bool)
       obtain ⟨v,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (valid rfl rfl))
       simp [track,under,flips,pulse,height,adjust,applyChange,Nat.mul_succ] <;> omega
     | stay | up => simp [track,under,flips,pulse,height,adjust,applyChange] <;> omega
-  · rw [show (n==0)=false by simp [hn], if_neg hn]; exact track_plain _ _ _ _ _
+  · rw [show (n==0)=false by simp [hn], ite_eq_right hn]; exact track_plain _ _ _ _ _
 
 theorem track_pair (n : Nat) (g h k p q flag : Bool)
     (nok : h=true → k=false) (safe : g=true → h=true → 0<n) :
