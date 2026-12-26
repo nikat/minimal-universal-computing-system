@@ -20,20 +20,19 @@
 \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
 \newtheorem{thm}{Theorem}
 \newtheorem{lem}[thm]{Lemma}
-\newtheorem{cor}[thm]{Corollary}
 \newcommand{\w}[1]{\mathtt{#1}}
-\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\mask}{\mathcal{C}}
 \newcommand{\dec}{\operatorname{dec}}
 \newcommand{\cut}{\operatorname{cut}}
 \newcommand{\Gate}{\mathcal{G}}
-\newcommand{\flag}{\mathbf{1}}
-\newcommand{\plus}{\mathord{+}}
-\newcommand{\minus}{\mathord{-}}
 \newcommand{\tref}[1]{\textup{\texttt{#1}}}
+\newcommand{\leanfile}[2]{\href{https://github.com/nikat/minimal-universal-computing-system/blob/0808285742af381fbeb5801b26ba3aab377c4de7/lean/Tag13/#1.lean}{\tref{#2}}}
 \newcommand{\sect}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
-\newcommand{\rulepair}[2]{\w{#1}&\mapsto #2}
+\newcommand{\rulepair}[2]{\w{#1}\mapsto #2}
+\newcommand{\Dcell}{\mathcal{D}}
+\newcommand{\Icell}{\mathcal{I}}
+\newcommand{\init}{\operatorname{init}}
 \raggedbottom
 \title{A 13-symbol 2-tag system for universal function evaluation with natural halting}
 \author{Nikita Miropolskiy}
@@ -47,80 +46,92 @@ function evaluation with natural halting\par}
 {\large Nikita Miropolskiy\par}
 \end{center}
 \begin{abstract}
-We give a fixed 13-symbol 2-tag system that simulates deterministic counter machines. If the source machine halts, a fixed decoder reads the output register from a single word before the tag system halts at a singleton. Every report gives the same value. If the source machine runs forever, the tag system runs forever without a report. The construction adapts the programmable clocks of the six-symbol system of de Ferri\`ere. A third sweep lets a final counter erase the program and data while preserving an odd number of erasing letters. Lean 4 checks the simulation down to individual tag steps, including the first report and silent divergence. Universal function evaluation follows from the classical universality of counter machines.
+We reduce Cappallo's upper bound from 15 symbols to 13 for universal function evaluation by an ordinary 2-tag system with single-word output and natural halting. Our fixed system simulates deterministic counter machines. If the machine halts, a fixed decoder reads the output from the current word before the system halts at a single letter. All reports agree. If the machine runs forever, so does the tag system, and the decoder stays silent. We add a third sweep to de Ferri\`ere's programmable clocks so that a final counter can erase the program and data after readout. Lean 4 verifies the simulation at every tag step. The final step uses the classical theorem that counter machines can compute every partial computable function.
 \end{abstract}
 \smallskip
 \noindent{\small\textit{2020 Mathematics Subject Classification.}
 Primary 68Q04. Secondary 68Q45, 68V20.}
 
 \section{A fixed table and its output convention}
-An ordinary 2-tag system replaces $xys$ by $sP(x)$, where $x,y$ are letters
-and $s$ is a word. The entire state is the word. Lengths zero and one have
-no successor. Here is the full table, with case significant and $\varepsilon$
-denoting the empty word.
-\[
-\begin{array}{rl@{\qquad}rl@{\qquad}rl}
-\rulepair{e}{\varepsilon} &\rulepair{I}{\w{izii}} &\rulepair{a}{\w{b}}\\
-\rulepair{z}{\w{e}} &\rulepair{D}{\w{dzdd}} &\rulepair{b}{\w{t}}\\
-\rulepair{y}{\w{z}} &\rulepair{i}{\w{H}} &\rulepair{t}{\w{aayzaaaeaeyeaeae}}\\
-\rulepair{v}{\w{yyyy}} &\rulepair{d}{\w{G}}\\
- & &\rulepair{H}{\w{evII}}\\
- & &\rulepair{G}{\w{DDev}}
-\end{array}
-\]
+One step deletes the first two letters and appends the production of the
+first, so $\alpha\beta w\to wP(\alpha)$. The system halts when fewer than two letters remain.
+The table groups the thirteen case-sensitive letters of $\Sigma$ by role.
+Each typewriter character is one letter. In particular, $\w e$ is a letter
+and $\varepsilon$ is the empty word.
+\begin{center}
+\begin{tabular}{@{}l@{\quad}llll@{}}
+\toprule
+Role & \multicolumn{4}{l}{Productions}\\
+\midrule
+Erasure and delay & $\rulepair{e}{\varepsilon}$ & $\rulepair{z}{\w e}$ & $\rulepair{y}{\w z}$ & $\rulepair{v}{\w{yyyy}}$\\
+Clock ($\w D$) & $\rulepair{D}{\w{dzdd}}$ & $\rulepair{d}{\w G}$ & \multicolumn{2}{l}{$\rulepair{G}{\w{DDev}}$}\\
+Clock ($\w I$) & $\rulepair{I}{\w{izii}}$ & $\rulepair{i}{\w H}$ & \multicolumn{2}{l}{$\rulepair{H}{\w{evII}}$}\\
+Counter & $\rulepair{a}{\w b}$ & $\rulepair{b}{\w t}$ & \multicolumn{2}{l}{$\rulepair{t}{\w{aayzaaaeaeyeaeae}}$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+A decoder observes the current word at time zero and after each step.
+A number is a \emph{report}. The symbol $\bot$ means silence.
+We take $0\in\N$.
 \begin{thm}\label{thm:eval}
 Fix an acceptable numbering $(\varphi_c)$ of the unary partial computable
-functions. There is a total computable initial word $I(c,x)$ and a total
-decoder $\dec$ from single words to $\N\cup\{\bot\}$. If $\varphi_c(x)=y$,
-a first report occurs, it equals $y$, every subsequent report equals $y$,
-and the run halts strictly after the first report at the one-letter word
-$\w{e}$. If $\varphi_c(x)$ is undefined, the run is infinite and every
-observation is $\bot$.
+functions. There are total computable maps
+$\init:\N^2\to\Sigma^*$ and $\dec:\Sigma^*\to\N\cup\{\bot\}$ with the
+following properties. Start the system at $\init(c,x)$. If $\varphi_c(x)=y$,
+it reports $y$ at least once, never reports any other value and
+halts at $\w e$ strictly after its first report. If $\varphi_c(x)$ is
+undefined, the system runs forever in silence.
 \end{thm}
 
-Cocke and Minsky established universality at deletion number two~\cite{cm}.
-For small alphabets see De Mol~\cite{demol} and the concrete system
-UT19~\cite{ut19}. Cappallo's fifteen-letter construction~\cite[Theorem~1]{cap}
-uses the output convention of Theorem~\ref{thm:eval}. The
-six-letter UT6 of de Ferri\`ere~\cite{six,ut6} detects source halting by
-exact repetition of a queue. We reuse its clocks and reversible simulation.
-The issue here is how to read the answer and then make the queue itself
-stop. Thirteen is an upper bound for this specification. We make no claim
-of minimality.
+Cocke and Minsky proved universality for deletion number two~\cite{cm}.
+For small alphabets see De Mol~\cite{demol} and UT19~\cite{ut19}.
+Cappallo~\cite[Theorem~1]{cap} gives fifteen letters under the same
+output convention. The six-letter UT6 of de Ferri\`ere~\cite{six,ut6}
+recognizes halting by exact repetition of a queue. We adapt its clocks
+and reversible simulation. A third sweep allows a final counter to erase
+the queue after readout. Thirteen is an upper bound under this convention.
+We make no minimality claim.
 
 \newpage
 \section{Three sweeps per command}\label{sec:sweep}
-A \emph{sweep} consumes the letters present at its start. Index positions
-from zero. For a virtual word $w$, let $F_u(w)$ concatenate the productions
-of letters in positions congruent to $u$ modulo two. Write $\cut_0(w)=w$,
-and let $\cut_1(w)$ omit the first letter. A sweep beginning at $\cut_u(w)$
-ends at $\cut_{u\oplus (|w|\bmod 2)}(F_u(w))$, provided a final unpaired
-old letter can take a partner from the new output. We verify this proviso
-below. Indeed, when the actual old length is odd the last step consumes
-the first new letter. For any two blocks,
+A \emph{sweep} consumes the letters present at its start. Number the
+positions of a word $w$ from zero. The \emph{lane} $u\in\{0,1\}$ selects
+the even or odd positions. Let $F_u(w)$ concatenate their productions in
+order. Crossing a block of odd length switches lanes, so
 \[
  F_u(AB)=F_u(A)F_{u\oplus (|A|\bmod 2)}(B).
 \]
-The bit selecting a parity will be called the \emph{lane}. It is bookkeeping
-for the analysis and occupies no extra state.
-
-One command consists of three sweeps. Let $u,p,k$ denote their respective
-lanes at a block. Define a tile and two kinds of clock cells by
+Write $\cut_0(w)=w$ and let $\cut_1(w)$ drop the first letter. The actual
+queue and the virtual word used in the calculation are related by
 \[
- W=P(\w{t}),\qquad D_x=\w{DDev}\,\w{e}^x,\qquad
- I_x=\w{e}^x\,\w{evII}\qquad(x\in\{0,1\}).
+ \cut_u(w)\ \xrightarrow{\text{one sweep}}\
+ \cut_{u\oplus (|w|\bmod 2)}(F_u(w)).
 \]
-A counter of exponent $E\ge0$ is $W^{2^E}$. On such a block the first
-lane $u=0$ requests an increase of $E$, and $u=1$ a decrease.
-The following intermediate words follow by selecting alternate letters
-twice. The clock rows show the core and its optional extra output separately.
+Indeed, an odd number of old letters forces the last one to pair with
+the first new letter. For example, $\w{aaz}\to\w{zb}\to\w e$ consumes
+the first letter of $F_0(\w{aaz})=\w{be}$. Section~\ref{sec:every}
+checks that the partner always exists in our runs. There is no lane bit
+stored outside the queue.
+
+A command consists of three sweeps. Write $u,p,k$ for the respective
+lanes on entry to a block. Define a tile $W$ and two clock cells by
+\[
+ W=P(\w t),\qquad \Dcell_x=\w{DDev}\,\w e^x,\qquad
+ \Icell_x=\w e^x\,\w{evII}\qquad(x\in\{0,1\}).
+\]
+Each cell has length $4+x$, so it switches lanes exactly when $x=1$.
+A counter of exponent $E\ge0$ consists of $2^E$ copies of the
+16-letter tile $W$. Lane $u=0$ requests an increase of $E$ and $u=1$
+a decrease.
+The table separates the main part of each cell from the optional output
+of $\w v$.
 \begin{center}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-First-sweep input or part & After sweep 1 & After sweep 2, $p=0$ & $p=1$\\
+Block or part & Sweep 1 & Sweep 2 ($p=0$) & Sweep 2 ($p=1$)\\
 \midrule
-$D$ core & $\w{dzdd}$ & $\w{GG}$ & $\w{eG}$\\
-$I$ core & $\w{izii}$ & $\w{HH}$ & $\w{eH}$\\
+$\Dcell$ core & $\w{dzdd}$ & $\w{GG}$ & $\w{eG}$\\
+$\Icell$ core & $\w{izii}$ & $\w{HH}$ & $\w{eH}$\\
 Extra from $\w v$ & $\w{yyyy}$ & $\w{zz}$ & $\w{zz}$\\
 $W$, increase & $\w{bzbbbzbb}$ & $\w{tttt}$ & $\w{etet}$\\
 $WW$, decrease & $\w{bebbeb}$ & $\w{tt}$ & $\w{tt}$\\
@@ -130,8 +141,8 @@ $W$, decrease & $\w{beb}$ & $\w{tt}$ & $\varepsilon$\\
 \end{center}
 
 \begin{lem}\label{lem:local}
-Both cells transmit $u\oplus x$ in sweep one. Put $x'=u$ for $D_x$
-and $x'=u\oplus x$ for $I_x$. When $(p,k)\ne(1,0)$ the third sweep
+Both clock cells transmit $u\oplus x$ in sweep one. Put $x'=u$ for $\Dcell_x$
+and $x'=u\oplus x$ for $\Icell_x$. When $(p,k)\ne(1,0)$ the third sweep
 rebuilds the same kind of cell with bit $x'$. At $(1,0)$ it produces
 only $\w e^{x'}$. An increasing tile gives $WW$ in the former cases
 and disappears in the latter. Each decreasing pair always gives $W$.
@@ -140,23 +151,21 @@ or nothing if $p=1$.
 \end{lem}
 \begin{proof}
 The position of $\w v$ supplies the extra row exactly when $x'=1$,
-after the $D$ core or before the $I$ core. The two letters $\w{zz}$
-yield one $\w e$ on either lane. In the core rows the third sweep
-selects a productive letter except when it selects $\w e$ at $(1,0)$.
-The last three rows give the tile claims. Only $\w{beb}$ in the
-singleton case has odd length after sweep one, and all second outputs
-have even length. Thus $k$ is constant across the third sweep and
+after the $\Dcell$ core or before the $\Icell$ core. The two letters $\w{zz}$
+yield one $\w e$ on either lane. For example, $\w{eG}$ yields $\varepsilon$ on lane zero and
+$\w{DDev}$ on lane one. The same calculation applies to $\w{eH}$.
+In the last three rows each selected $\w t$ yields one $W$. For $E>0$, group the $2^E$ decreasing tiles in pairs to obtain
+$2^{E-1}$ tiles. Only the unpaired case $E=0$ produces an odd length
+after sweep one. All second outputs have even length. Thus $k$ is constant across the third sweep and
 becomes the initial lane of the next command.
 \end{proof}
 
 
 \newpage
 \section{Programming the lanes}\label{sec:clock}
-The queue alternates clock sections and counters, beginning with a clock
-and ending with a distinguished counter $T$. There is exactly one clock
-immediately before each counter. Every section contains $L$ cells of
-type $D$ followed by $L$ cells of type $I$, where $L\ge2$ is a power
-of two. We first give the clock invariant, adapted from~\cite{six,ut6}.
+Each counter has a clock immediately before it. The last counter $T$
+controls erasure. Following de Ferri\`ere~\cite{six,ut6}, each clock has
+$L$ cells of type $\Dcell$ then $L$ of type $\Icell$, with $L\ge2$ a power of two.
 
 \sect{Periodic masks.}
 All bit operations below are over $\mathbb F_2$. For an $L$-periodic stream
@@ -166,11 +175,11 @@ $\sigma$, define a word recursively by
 \[
  \mask(m,t,[]) = \varepsilon,\qquad
  \mask(m,t,x::\sigma)
-   =D_x\,\mask(\Delta m,t,\sigma)\, I_{x\oplus m(t-1)} .
+   =\Dcell_x\,\mask(\Delta m,t,\sigma)\,\Icell_{x\oplus m(t-1)} .
 \]
-Use $\sigma=0^L$ at time zero. Thus all the initial bits are obtained
-by successive differences of one period read backwards starting at $-1$.
-The index $t$ counts commands. No device external to the queue updates it.
+Start with $\sigma=0^L$ and $t=0$. The initial bits come from successive
+differences of one period read backwards from $-1$. The index $t$
+counts commands.
 
 \begin{lem}\label{lem:clock}
 For $|\sigma|=L$ the clock transmits $u\oplus m(t)$ in the first sweep.
@@ -181,7 +190,7 @@ $m(t+1)$.
 \end{lem}
 \begin{proof}
 Induct on the list, with hypothesis $\Delta^{|\sigma|}m=0$.
-For the empty list the mask vanishes. At the first pair of cells, $D_x$
+For the empty list the mask vanishes. At the first pair of cells, $\Dcell_x$
 transmits $u\oplus x$. The inner word adds $\Delta m(t)$ and the last
 cell adds $x\oplus m(t-1)$, giving $u\oplus m(t)$. The new outer bits
 are $u$ and $u\oplus m(t)$, exactly the pairing required at time $t+1$.
@@ -192,54 +201,71 @@ parity of the entire rebuilt clock, which by the transmission formula
 at $t+1$ equals $m(t+1)$.
 \end{proof}
 
-\sect{A row of instructions.}
-For each command prescribe a row $f_1,\ldots,f_N$ of bits, including $T$
-at position $N$. Set $f_0=0$ and assign clock $j$ the stream
-$m_j=f_{j-1}\oplus f_j$. All counters have even length in the first
-sweep. If its starting lane is $u$, telescoping gives the actual sign
-bit $s_j=u\oplus f_j$ at counter $j$, with zero meaning increase.
-In particular, the second sweep starts on $p_0=s_N$. If no decrease
-is attempted at exponent zero, then $k=p_0$ and all blocks rebuild.
-One such attempt flips $k$ to $1-p_0$. When $p_0=0$ the local pairs
-are $01$ before the flip and $11$ afterwards. Both are safe.
-When $p_0=1$ and the attempt is at $T$, all preceding blocks see $10$.
-This last case will implement termination.
+\sect{From prescribed bits to actions.}
+For $N$ counters with $T$ last, let $f_j(t)$ be the bit stored for
+counter $j$ in command $t$. Repeat the rows with period $L$. Put $f_0=0$
+and assign clock $j$ the mask $m_j=f_{j-1}\oplus f_j$.
+Every counter has even length. Thus if the first lane of the command is
+$u$, the lane $s_j$ at counter $j$ is
+\[
+ s_j=u\oplus m_1(t)\oplus\cdots\oplus m_j(t)=u\oplus f_j(t).
+\]
+Here $s_j=0$ means increase ($+$) and $s_j=1$ means decrease ($-$).
+The second sweep starts on $p_0=s_N$. Call a decrease at exponent zero
+an \emph{underflow}. Only an underflow switches the second lane, by
+Lemma~\ref{lem:local}. The program uses just three cases.
+\begin{center}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Underflows & Third lane $k$ & Local pairs $(p,k)$\\
+\midrule
+None & $p_0$ & $(0,0)$ or $(1,1)$ throughout\\
+One, with $p_0=0$ & $1$ & $(0,1)$ through the test, then $(1,1)$\\
+Only at $T$, with $p_0=1$ & $0$ & $(1,0)$ throughout\\
+\bottomrule
+\end{tabular}
+\end{center}
+The middle row tests for zero while preserving the tested tile.
+In the last row all earlier counters will be increasing, so the third
+sweep erases them.
 
 \sect{A two-command example.}
 Take $m(0)=1$, $m(1)=0$ and repeat. The initial word for this clock
-is $D_0D_0I_1I_0$, since $m(-1)=0$ and $\Delta m(-1)=1$.
+is $\Dcell_0\Dcell_0\Icell_1\Icell_0$, since $m(-1)=0$ and $\Delta m(-1)=1$.
 With first input $u=0$, the clock outputs $1$ and, if preserved,
-becomes $D_0D_0I_1I_1$. Its two set bits cancel on the next command,
+becomes $\Dcell_0\Dcell_0\Icell_1\Icell_1$. Its two set bits cancel on the next command,
 so it passes the next input unchanged, whatever that input is.
-Only the prescribed mask has to repeat. The internal bits can still
-depend on the complete history of incoming lanes.
+Only the mask must repeat. The cell bits can depend on past inputs.
 
 \newpage
 \section{A conditional update in twelve commands}\label{sec:guard}
 An ordinary register with value $r$ is stored at exponent $B(r)=4r+4$.
-The counter $T$ instead stores its exponent directly. Use the notation
-$\Gate(X,\delta)$ for the following operation on ordinary registers.
-If $X=0$, apply the vector $\delta$ of changes in $\{-1,0,1\}$ to the
-other registers. Require every requested decrement in that case to have a
-positive operand. Leave $X$ unchanged. We adapt the two probes of
+Write $E_T$ for the exponent of the final counter, which has no bias.
+A gate $\Gate(X,\delta)$ tests an ordinary register $X$ and leaves it
+unchanged. Put $d=[X=0]$, equal to one for a successful test and zero
+otherwise. For each other ordinary register $j$ the update is
+\[
+ r_j\longmapsto r_j+d\delta_j,\qquad \delta_j\in\{-1,0,1\}.
+\]
+For $d=1$, a decrement requires $r_j>0$. Write $+Y$ or $-Y$ for a
+unit change at $Y$ and $0$ for the zero vector. We adapt the two probes of
 UT6~\cite{ut6} to the three sweeps and keep track of their effect on $T$.
 
 \begin{lem}\label{lem:guard}
 Starting on lane $1$, twelve fixed rows implement $\Gate(X,\delta)$
 and finish on lane $1$. The exponent of $T$ increases by $4[X=0]$.
-Throughout the operation any untested register whose logical value does
-not change stays within two exponent units of its initial exponent.
+At every row boundary, an untested ordinary register whose logical
+value is unchanged has exponent within two of its starting exponent.
 \end{lem}
 \begin{proof}
 First use four rows decreasing $X$ and giving every other counter,
-including $T$, the signs $+,-,+,-$. No underflow occurs. The input
-lanes are $1,0,1,0$, so these signs determine fixed rows by
-$f_j=u\oplus s_j$. Now the tested exponent is $4X$ and the lane is $1$.
+including $T$, the signs $+,-,+,-$. Since $B(X)\ge4$ and $T$ increases first, no underflow occurs.
+The input lanes $1,0,1,0$ fix the bits $f_j=u\oplus s_j$. We reach
+exponent $4X$ on lane one.
 
 Use two consecutive probes of two rows each. In the first row of a probe
 decrease $X$, increase $T$, and choose signs $s$ independently for the
-other counters. Use exactly the same row bits in the second row. Put
-$d=[X=0]$. The second row starts on lane $d$, so its signs are reversed
+other counters. Reuse the same row bits in the second row. The second row starts on lane $d$, so its signs are reversed
 if $d=0$ and unchanged if $d=1$.
 \begin{center}
 \begin{tabular}{@{}lccccc@{}}
@@ -257,28 +283,32 @@ flips the second lane in both rows and rebuilds itself, leaving $k=1$.
 Every other sign is applied twice. Choose the first-row signs of the
 two probes as $(-,-)$, $(+,-)$ or $(+,+)$ for changes $-1,0,1$,
 respectively. Their total exponent change is $4d\delta_j$.
-The bias and the decrement precondition exclude any other underflow.
+For $d=0$ each other ordinary exponent drops by at most one before recovering.
+For $d=1$ only a requested decrement can lower it by four, and then
+it starts at least at eight. A zero change has signs $+,+,-,-$.
+Thus no other counter underflows. In particular $T$ is increased before
+any compensating decrease.
 
 Finally give $X$ four increases and all others the same alternating
 signs as in the opening four rows. This restores the bias and lane.
-The largest intermediate excursion of an unchanged passive register
-is two in the probes and one during either bias adjustment.
+Each bias adjustment moves the other exponents by at most one.
 \end{proof}
 
 \sect{Balancing the last counter.}
 Introduce a spare ordinary register $Y=0$. For each source gate with
 test $X$ and update $\delta$ use
 \[
- \Gate(X,\delta\text{ and }Y{+}1),\quad
- \Gate(Y,0),\quad\Gate(Y,0),\quad\Gate(X,Y{-}1).
+ \Gate(X,\delta+Y),\quad
+ \Gate(Y,0),\quad\Gate(Y,0),\quad\Gate(X,-Y).
 \]
-Exactly two tests succeed and $Y$ returns to zero. Decrease $T$ eight
+If $X=0$, the two outer gates succeed. Otherwise the two inner gates
+succeed. Either way, $Y$ returns to zero and $E_T$ goes from zero to eight. Decrease $T$ eight
 times while all other counters alternate $+,-$ four times. This gives
-$4\cdot12+8=56$ rows, restoring the initial exponent zero of $T$.
+$4\cdot12+8=56$ rows, restoring $E_T=0$ and lane one.
 
 \newpage
 \section{From a counter machine to a list of gates}\label{sec:machine}
-Here we specify the source reduction used from de Ferri\`ere~\cite{six}.
+We use de Ferri\`ere's reduction~\cite{six}.
 A standard machine has finite control, finitely many natural-number
 registers and finitely many edges. No edge enters the entry state or
 leaves the halt state. Exactly one edge is enabled in each nonhalting
@@ -290,24 +320,26 @@ most one enabled edge in either direction. We need forward progress only
 on the reachable nonhalting configurations of this transformed machine.
 
 \sect{Recording the incoming edge.}
-Number the original edges $0,\ldots,N-1$. Add history and work registers
+Number the original edges $0,\ldots,h-1$. Add history and work registers
 $H,R$, initially zero. On taking edge $i$ with destination $q$, do its
 data operation and enter a private state. Test $R=0$ to enter a private
 loop. Transfer $H$ to $R$ one unit at a time by a decrement followed by
 an increment. At $H=0$ enter position $i$ in a chain for $q$ with
-positions $0,\ldots,N$. Each position increments $H$ and tests $H>0$
+positions $0,\ldots,h$. Each position increments $H$ and tests $H>0$
 before proceeding to the next position or the end. At the end, if $R>0$,
 decrement $R$, test $H>0$ and re-enter at position zero. Otherwise take
 the $R=0$ exit to the base state for $q$. The net effect on the extra
 registers is
 \[
- (H,0)\longmapsto ((N+1)H+N+1-i,0).
+ (H,0)\longmapsto ((h+1)H+(h+1-i),0).
 \]
+The first traversal adds $h+1-i$. Each unit transferred to $R$ adds
+one full traversal of $h+1$ positions. The entry state needs no chain.
+
 The private loop distinguishes initial entry from re-entry by $R=0$
 versus $R>0$. Each chain position distinguishes the private entrance
-from the continuation by $H=0$ versus $H>0$. The latter tests explain
-the extra control states in this construction. All other joins have at
-most one incoming edge. Each transfer and each sequence of traversals
+from the continuation by $H=0$ versus $H>0$. The edge index $i$ is unique at each private entrance. All remaining
+states have at most one incoming edge. Each transfer and each sequence of traversals
 terminates. At base states, projection to the original registers and
 control therefore preserves the run, including its halt and output.
 
@@ -318,38 +350,44 @@ register for unconditional updates. The list has three parts.
 \begin{enumerate}
 \setlength{\itemsep}{2pt}
 \item For each edge, decrease its latch if its source flag is zero and
-its predicate holds. For a positive test on $r$, temporarily increase the
-source flag if $r=0$. For a zero test, increase the flag unconditionally
-and decrease it if $r=0$. Test the resulting flag for zero and undo the
-temporary changes. An unconditional edge needs only the flag test.
+its predicate holds. To do so, temporarily add one to the flag if the predicate fails.
+For a positive test on $r$ add $[r=0]$. For a zero test add one and
+then subtract $[r=0]$. For an unconditional edge add nothing. Test
+the resulting flag for zero and undo the temporary changes in reverse order.
 \item Test each latch for zero. Only the selected edge changes data,
 increases its source flag and decreases its target flag. A self-loop
 leaves the flags alone.
 \item Apply the first procedure to the inverse edges with latch increases.
 Backward determinism singles out the same edge, restoring all latches.
 \end{enumerate}
-This is the gate list of \tref{SixSymbol.one\_period}. No operation
-decreases a zero operand. If entry already equals halt, use an empty list.
+This is the gate list of \tref{SixSymbol.one\_period}. The temporary subtractions undo previous additions, and the selected
+data decrement, if any, has passed its positivity test. If entry already equals halt, use an empty list.
 
 
 \newpage
 \section{Reading the result and stopping}\label{sec:end}
-Place a marker $M$ first, the output register $O$ second and $Y$ third,
-followed by the other registers of Section~\ref{sec:machine} and finally
-$T$. Each has its own clock. At the start of a period $M=Y=0$ and
+The counters occur in the following order, each preceded by its clock.
+\[
+ \underbrace{M}_{\text{marker}},\quad
+ \underbrace{O}_{\text{output}},\quad
+ \underbrace{Y}_{\text{spare}},\quad
+ \text{remaining registers in fixed order},\quad
+ \underbrace{T}_{\text{final}}.
+\]
+The remaining registers are those of Section~\ref{sec:machine} other than $O$. At the start of a period $M=Y=0$ and
 $E_T=0$. After the list of balanced gates, let $X$ be the halt-state
 flag. It is zero precisely at halt. Use the five operations
 \[
- \Gate(X,M{+}1\text{ and }Y{+}1),\quad
- \Gate(Y,0),\quad\Gate(Y,0),\quad\Gate(Y,0),\quad\Gate(X,Y{-}1)
+ \Gate(X,+M+Y),\quad
+ \Gate(Y,0),\quad\Gate(Y,0),\quad\Gate(Y,0),\quad\Gate(X,-Y)
 \]
 and the same eight balancing rows as before. When $X=0$ two tests
 succeed, leaving $(M,Y,E_T)=(1,0,0)$. Otherwise three succeed,
 leaving $(0,0,4)$. In either case the first lane is now $1$.
 
 \sect{The six final rows.}
-In the continuing case prescribe the following signs. The incoming lanes
-in the last row of the table fix the actual program bits once and for all.
+The table gives the signs for a continuing computation. The lanes in the
+third row determine the stored bits $f_j=u\oplus s_j$ for both outcomes.
 \begin{center}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
@@ -363,7 +401,7 @@ Initial lane $u$ & 1 & 1 & 0 & 1 & 1 & 1\\
 \end{center}
 The successive exponents of $T$ are $3,4,3,2,1,0$, so no underflow
 occurs. The final lane is $1$. For $g$ gates the length so far is
-$56g+74$. Pad to the next strictly larger power of two $L$ with pairs
+$56g+5\cdot12+8+6=56g+74$. Pad to the next strictly larger power of two $L$ with pairs
 of rows increasing then decreasing all exponents. Both rows in each pair
 have all program bits equal to one. This completes the clock prescription.
 
@@ -376,21 +414,25 @@ The final counter $T$ is a single tile requesting a decrease, and
 $p_0=1$. Its second-sweep block $\w{beb}$ disappears and switches
 $k$ to zero. Each earlier counter is increasing and sees $(p,k)=(1,0)$,
 so all disappear. By Lemma~\ref{lem:clock} each clock leaves only $\w e$'s
-with parity equal to its mask in command 2. The XOR of those masks
-telescopes to $f_N$ in that command, which is $1$ since its prescribed
-incoming lane is $1$ and its sign at $T$ is plus. There is no cut after
+with parity equal to its mask in command 2. Although command 2 never runs, its bits determine the parity of
+the residue. At that command $u=1$ and $s_N=0$, so
+\[
+   m_1\oplus\cdots\oplus m_N=f_N=u\oplus s_N=1.
+\] There is no cut after
 sweep three because $k=0$. The rule for $\w e$ deletes pairs until
 exactly one letter remains.
 \end{proof}
 
 \sect{The decoder.}
-Reject a word containing any of $\w{i,d,H,G,b,t}$. Otherwise count
+Return $\bot$ if any letter belongs to
+$\{\w i,\w d,\w H,\w G,\w b,\w t\}$. Otherwise count
 $\w a$'s, closing and resetting the count at each $\w D$ or $\w I$.
 Ignore all other letters. Use the first two nonempty closed counts.
 Report $y\in\N$ precisely for $(2048,2^{4y+7})$. All failures, including
 an unclosed second count, give $\bot$.
-For example, $(2048,128)$ reports zero while $(2048,2048)$ reports
-one. A count of $129$ in the second position gives no report.
+For example, $\w a^{2048}\w D\w a^{128}\w I$ reports zero since
+$128=2^7$. Changing the second count to $2048=2^{11}$ gives one.
+A count of $129$ gives no report. This example tests just the decoder.
 
 \newpage
 \section{Correctness at every tag step}\label{sec:every}
@@ -401,7 +443,8 @@ every continuing period. In the terminating period it reports the
 correct output at least once and never reports any other value.
 \end{lem}
 \begin{proof}
-The first two $D$ cells ensure enough old letters at the front even
+\emph{Inside a sweep.}
+The first two $\Dcell$ cells ensure enough old letters at the front even
 with a cut. In the first sweep the first step reads $\w D$ on either
 lane and appends $\w{dzdd}$. A $\w d$ survives at every strictly
 intermediate step, and a new partner is available if needed.
@@ -416,10 +459,18 @@ $\w G$, which supplies one. These facts justify the sweep convention
 and exclude every intermediate observation, including the two internal
 sweep boundaries.
 
-At a command boundary, a cut can only remove a leading $\w D$.
+\emph{At a command boundary before erasure.}
+A cut can only remove a leading $\w D$.
 Each clock still contains separators, and the tile $W$ contains eight
-$\w a$'s and no separator. The counts are $2^{E_M+3}$ and $2^{E_O+3}$.
-A report requires $E_M=8$ and $E_O=4y+4$. Until the final successful
+$\w a$'s and no separator. The clocks preceding $O$ and $Y$ close the first two counts. Hence
+\[
+ \dec(w)=y
+ \ \Longleftrightarrow\
+ (2^{E_M+3},2^{E_O+3})=(2^{11},2^{4y+7})
+ \ \Longleftrightarrow\
+ (E_M,E_O)=(8,4y+4).
+\]
+Until the final successful
 halt test the marker is passive with logical value zero. Its exponent
 stays within two of four by Lemma~\ref{lem:guard} and the alternating
 rows. During the successful test and subsequent cleanup preparation,
@@ -435,23 +486,29 @@ By the classical register-machine theorem~\cite[Chs.~11 and 14]{minsky},
 choose a fixed interpreter for $(c,x)\mapsto\varphi_c(x)$ with separate
 input registers and a designated output. A fresh entry, a terminal halt
 and disjoint zero and positive branches give the standard form.
-Write $c$ and $x$ in the two input registers, initialize the others to
-zero and apply Section~\ref{sec:machine}.
-Build the fixed row list, insert the clocks at time zero, encode all
-registers and remove the first letter to start on lane one. These are
-finite, effective operations on $c,x$.
+Apply Section~\ref{sec:machine} and fix the row list once for this
+interpreter. Only the initial register contents depend on $c,x$.
 
-At a period boundary the flags encode the current control state, all
-latches are one, $M=Y=E_T=0$ and the initial lane is one. The clocks
-have the form of Lemma~\ref{lem:clock} with time a multiple of $L$.
-This holds by initialization. The gate list takes one reversible step.
-If the new state is nonterminal, the six final rows and padding restore
-these invariants with the clocks advanced by $L$. Thus a nonhalting run gives
-arbitrarily many nonempty finite sequences of tag steps, all silent.
-A halting run reaches a final period, including the empty gate list for
-immediate halt. Lemmas~\ref{lem:stop} and~\ref{lem:read} give a report
-strictly before halt and agreement at every observation. Taking the least
-reporting time proves the first-report assertion.
+Write $c,x$ in the two input registers. Set all other data registers,
+the constant zero, $H,R,M,Y$ and $E_T$ to zero. Set the entry flag to zero,
+every other state flag to one and every latch to one. For counter $j$
+use exponent $E_j=B(r_j)$ except at $T$. In the order of
+Section~\ref{sec:end}, form the computable word
+\[
+ \init(c,x)=\cut_1\left(
+ \prod_{j=1}^{N}\bigl(\mask(m_j,0,0^L)\,W^{2^{E_j}}\bigr)\right).
+\]
+The product concatenates blocks from left to right.
+
+Initially, the flags encode the current state, all latches are one,
+$M=Y=E_T=0$, and the first lane is one. The clocks satisfy
+Lemma~\ref{lem:clock} at time zero. Each continuing period simulates
+one reversible edge and restores these conditions at the next multiple
+of $L$. It takes a positive finite number of tag steps, all silent.
+An infinite source run therefore gives an infinite silent run. A halting
+run reaches the final test, with an empty gate list for immediate halt.
+Lemmas~\ref{lem:stop} and~\ref{lem:read} give a correct report strictly
+before halt and exclude incorrect reports. Taking the least reporting time concludes the proof.
 \end{proof}
 
 \newpage
@@ -462,7 +519,7 @@ an input file $s$ of natural numbers and an output register $o$.
 The four conditions on $m$ are fresh entry, terminal halt, forward
 determinism and progress outside halt. There is no hypothesis about tag
 words, run length or a simulation invariant. For $w=\tref{encode}(m,s,o)$,
-suppressing the proof argument, \tref{Tag13.universal} proves
+suppressing the proof argument, \leanfile{Machine}{Tag13.universal} proves
 \[
 \begin{aligned}
  &\forall y,\quad \tref{Returns}(w,y)\ \longleftrightarrow\
@@ -478,36 +535,43 @@ incorrect report at any time. \tref{Diverges} requires a word with silent
 decoder at every natural time.
 
 \sect{Correspondence with the paper.}
-The definitions of the alphabet, step and decoder are in \tref{Basic},
-\tref{Trace} and \tref{Read}. The following names are relative to
-the \tref{Tag13} namespace.
+In the \tref{Tag13} namespace, \tref{Sym} and
+\tref{prod} in \leanfile{Basic}{Basic.lean} give the thirteen letters and their productions.
+The functions \tref{step} in \leanfile{Trace}{Trace.lean} and \tref{decode} in
+\leanfile{Read}{Read.lean} act on a single word. The table links the proof to
+the main declarations.
 \begin{center}
 \small
 \begin{tabular}{@{}lp{.50\linewidth}@{}}
 \toprule
 Lean declarations & Mathematical content\\
 \midrule
-\tref{physical}, \tref{periodic\_dial} & Literal sweeps and the clock invariant\\
-\tref{guard\_prog}, \tref{gate\_ok} & Conditional updates and balancing\\
-\tref{Fits.wipe}, \tref{last\_command} & Erasure and the odd residue\\
-\tref{readout}, \tref{next\_lap}, \tref{final\_lap} & Word observations and whole periods\\
-\tref{Returns.first}, \tref{evaluation} & First report and two numerical inputs\\
+\leanfile{Physical}{physical}, \leanfile{Blocks}{periodic\_dial} & Literal sweeps and the clock invariant\\
+\leanfile{Guard}{guard\_prog}, \leanfile{Code}{gate\_ok} & Conditional updates and balancing\\
+\leanfile{Layout}{Fits.wipe}, \leanfile{Lap}{last\_command} & Erasure and the odd residue\\
+\leanfile{Read}{readout}, \leanfile{Lap}{next\_lap}, \leanfile{Lap}{final\_lap} & Word observations and whole periods\\
+\leanfile{Evaluation}{Returns.first}, \leanfile{Evaluation}{evaluation} & First report and two numerical inputs\\
 \bottomrule
 \end{tabular}
 \end{center}
+The difference between \tref{Returns} and \tref{FirstReport} is the
+explicit requirement of silence before the chosen reporting time.
+The lemma \leanfile{Evaluation}{Returns.first} selects the least such time.
+
 The two upstream files \tref{SixSymbol.lean} and
 \tref{ReversibleCounter.lean}~\cite{six} supply the finite-difference identity,
 periodic lookup, the reversible transformation and the gate-level
 \tref{SixSymbol.one\_period}. Their cycle-detection result is not used
-to infer a physical halt. The proof of \tref{Tag13.evaluation} transfers
+to infer a physical halt. The proof of \leanfile{Evaluation}{Tag13.evaluation} transfers
 any graph realized by a fixed standard counter machine to the explicit
 two-input encoder \tref{Tag13.initial}. The classical existence of the
 universal interpreter and the identification of executable finite
 constructions with computable functions are external to this formalization.
 
 \sect{Trust boundary.}
-Both main theorems print only \tref{propext}, \tref{Classical.choice}
-and \tref{Quot.sound} as axioms. The encoder and decoder are executable.
+The encoder and decoder are executable. For both main theorems,
+the command \leanfile{All}{\#print axioms} lists only \tref{propext},
+\tref{Classical.choice} and \tref{Quot.sound}.
 The supplied replay script checks safe declarations module by module
 with the Lean kernel and rejects added axioms and placeholders. Replay
 uses the same kernel. The checks concern the Lean definitions, and do
@@ -537,7 +601,8 @@ Increment $0$ and halt & $43\,164$ & $18\,699\,503$ & $23\,085\,482$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Both executions reported $1$ at exactly 30 times and ended at $\w e$.
+In each run the decoder reported $1$ at exactly 30 distinct steps.
+Both runs ended at $\w e$.
 The first uses the full encoder. The second uses the reversible encoder
 directly on a reversible one-edge program. In addition, Lean proves
 the increment example for every natural input with the full encoder,
@@ -564,8 +629,8 @@ and~\ref{sec:formal}.
 \href{https://doi.org/10.1016/j.tcs.2010.08.026}{On the complex behavior of simple tag systems---An experimental approach}.
 \emph{Theoretical Computer Science} 412(1--2), 97--112, 2011.
 \bibitem{ut19} ais523.
-\href{https://esolangs.org/w/index.php?title=UT19\&oldid=154545}{UT19}.
-Esolang, 2023, revision 154545.
+\href{https://esolangs.org/wiki/UT19}{UT19}.
+Esolang, 2023.
 \bibitem{cap} T. Cappallo.
 \href{https://hexagonmath.org/2612.00127v2}{Universal function evaluation by a 15-symbol 2-tag system}.
 Hexagon 2612.00127v2, 1 December 2026.
@@ -575,8 +640,8 @@ Hexagon 2612.00127v2, 1 December 2026.
 \href{https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean}{Lean sources},
 \texttt{wraitii/tag-systems}, commit \texttt{036871664d88}, 2026.
 \bibitem{ut6} wraitii.
-\href{https://esolangs.org/w/index.php?title=UT6\&oldid=204544}{UT6}.
-Esolang, 2026, revision 204544.
+\href{https://esolangs.org/wiki/UT6}{UT6}.
+Esolang, 2026.
 \bibitem{minsky} M. Minsky. \emph{Computation: Finite and Infinite Machines}.
 Prentice-Hall, 1967. Chapters 11 and \href{https://cba.mit.edu/events/03.11.ASE/docs/Minsky.pdf}{14}.
 \bibitem{lean} L. de Moura and S. Ullrich.
@@ -585,4 +650,3 @@ Prentice-Hall, 1967. Chapters 11 and \href{https://cba.mit.edu/events/03.11.ASE/
 \end{thebibliography}
 \endgroup
 \end{document}
-

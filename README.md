@@ -10,18 +10,20 @@ Nikita Miropolskiy
 
 How small can a fixed alphabet be if an ordinary 2-tag system must compute arbitrary partial functions, let a decoder read the answer from one word, and then halt by running out of pairs?
 
-Trevor Cappallo gave a [15-symbol construction](https://hexagonmath.org/2612.00127v2). This project gives an upper bound of **13 symbols** under the same output convention. The minimum remains open here. The [six-symbol system by Lancelot de Ferrière](https://github.com/wraitii/tag-systems) uses a different stopping criterion, exact repetition of a queue.
+Trevor Cappallo gave a [15-symbol construction](https://hexagonmath.org/2612.00127v2). This project gives an upper bound of **13 symbols** under the same output convention. The construction does not establish minimality. The [six-symbol system by Lancelot de Ferrière](https://github.com/wraitii/tag-systems) uses a different stopping criterion, exact repetition of a queue.
 
 ## All thirteen rules
 
-On a word `xys`, delete the first two letters and append the production of `x` to `s`. A word of length zero or one has no successor. Letter case matters and ε is the empty word.
+Given a word `αβw`, delete its first two letters and append the production of `α` to `w`. A word of length zero or one has no successor. Letter case matters. The symbol `e` is a letter and `ε` is the empty word.
 
-```text
-e → ε       z → e       y → z       v → yyyy
-I → izii    D → dzdd    i → H       d → G
-H → evII    G → DDev    a → b       b → t
-t → aayzaaaeaeyeaeae
-```
+| Role | Productions |
+| --- | --- |
+| Erasure and delay | `e → ε` · `z → e` · `y → z` · `v → yyyy` |
+| Clock (`D`) | `D → dzdd` · `d → G` · `G → DDev` |
+| Clock (`I`) | `I → izii` · `i → H` · `H → evII` |
+| Counter | `a → b` · `b → t` · `t → aayzaaaeaeyeaeae` |
+
+The letters and productions match [`Tag13.Sym` and `Tag13.prod`](lean/Tag13/Basic.lean). For example, `aaz → zb → e`. On the second step the last original letter `z` pairs with the newly appended `b`.
 
 Programs and data are encoded in the initial word. Three sweeps implement a command. The last counter selects a pattern that erases the other counters and the clock cores, leaving an odd number of copies of `e`. These disappear in pairs until a single `e` remains.
 
