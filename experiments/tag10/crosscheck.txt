@@ -1,0 +1,6 @@
+All seven small inputs match the subset-sum encoder.
+Reversible increment: 0 -> 1 (whole shifted schedule)
+Reversible increment: 7 -> 8 (whole shifted schedule)
+Reversible increment: 45 -> 46 (whole shifted schedule)
+Increment(0), counter locations [8, 32, 128, 512, 2048, 8192] period 262144 queue length 2645915
+The first three sweeps agree with 4359303 literal tag steps. No report.

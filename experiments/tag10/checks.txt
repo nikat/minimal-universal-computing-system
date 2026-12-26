@@ -1,0 +1,12 @@
+local: 24 clock and 12 data cases
+clock: all cyclic streams at lengths 2,4,8; 4240 transitions
+source: 10 history simulations and 6 reversible increments
+shifted signs: 452 one-gate schedules and 12 five-gate schedules
+case initial_length period reports steps last mode
+return1 7537 512 [(4754363, 1)] 4764518 e deque
+plus 11711 1024 [(17689394, 1)] 17707986 e deque
+minus 12669 1024 [(16925353, 0)] 16943102 e deque
+stop 12677 1024 [(16850600, 0)] 16868571 e deque
+twice 28037 1024 [(35432932, 0)] 35450903 e deque
+loop 7537 512 [] 15201922 prefix deque
+branch 44423 4096 [(261426396, 0)] 261497053 e deque

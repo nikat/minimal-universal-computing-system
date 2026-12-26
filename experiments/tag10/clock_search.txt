@@ -1,0 +1,2 @@
+1803 A productions x 17312 possible individual lanes
+No production has both required live responses in this bounded template.
