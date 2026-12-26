@@ -1,0 +1,320 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm,headheight=16pt,headsep=14pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{104960}
+\definecolor{accent}{HTML}{006F68}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={Ten symbols suffice for universal 2-tag evaluation with natural halting}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{ink}\small\sffamily TEN-SYMBOL 2-TAG EVALUATION}
+\fancyhead[R]{\color{ink}\small\sffamily Research draft \quad 26 December 2026}
+\fancyfoot[L]{\color{ink}\small\sffamily Single-word output and natural halting}
+\fancyfoot[R]{\color{ink}\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\parindent}{1.18em}
+\setlength{\emergencystretch}{1em}
+\setlength{\parskip}{2.5pt}
+\linespread{1.04}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\ww}[1]{\mathtt{#1}}
+\newcommand{\ee}{\ww{e}}
+\newcommand{\zz}{\ww{z}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\lead}[1]{\par\smallskip\noindent{\bfseries\color{accent}#1}\quad}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} Ten symbols suffice for universal 2-tag\\[4pt]evaluation with natural halting\par}
+\vspace{9pt}
+{\small\sffamily Mathematical manuscript \quad$\cdot$\quad For independent verification}
+\end{center}
+\begin{abstract}
+A fixed ordinary 2-tag system evaluates all partial computable functions with one report from the current word and a subsequent halt at a fixed singleton. Its alphabet has ten letters. One repeated clock cell supplies a sequence of backward differences. At carefully chosen distances these differences turn a single periodic binary stream into distinct shifts of that stream. Unique differences of the distances allow independent conditional updates. A failed decrement changes the third sweep, leaving the clock programme intact. On termination two successive commands remove the data and both parts of the clock. We also prove a matching lower bound for a specified family of local identities. The unrestricted minimum remains open.
+\end{abstract}
+
+\sect{The machine and the claim}
+The entire configuration is a finite word. The only move is $xyw\mapsto wP(x)$ for letters $x,y$. Words of length zero or one have no successor. In the table $\varepsilon$ is the empty word. Case distinguishes letters.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Clock & Data & Delay and erasure\\ \midrule
+$\ww{A}\mapsto\ww{dvddevezeyey}$ & $\ww{a}\mapsto\ww{b}$ & $\ww{v}\mapsto\ww{y}$\\
+$\ww{d}\mapsto\ww{G}$ & $\ww{b}\mapsto\ww{t}$ & $\ww{y}\mapsto\ww{z}$\\
+$\ww{G}\mapsto\ww{AAevevevev}$ & $\ww{t}\mapsto\ww{aayaaeaeaeyeaeae}$ & $\zz\mapsto\ee$\\
+&&$\ee\mapsto\varepsilon$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}\label{main}
+For any acceptable numbering $\varphi_p$ there exist total computable $E:\N^2\to\Sigma^*$ and $D:\Sigma^*\to\N\cup\{\bot\}$ for this table. If $\varphi_p(x)=y$, the run from $E(p,x)$ reports $y$ exactly once and later stops at $\ee$. Otherwise it runs forever with no report. Here $\N$ includes zero.
+\end{theorem}
+\lead{Decoder.} Require an initial $\ww{A}$ and no letter in $\{\ww{d},\ww{G},\ww{b},\ww{t}\}$. Count occurrences of $\ww{a}$, closing and resetting the count at each $\ww{A}$. Discard zero counts and any unfinished count. Return $y$ if the first two closed positive counts are $8$ and $2^{4y+5}$ for $y\in\N$. Return $\bot$ on every failure. No clock period, input, time or history is supplied.
+
+\lead{Proof plan.} Sections 2--6 implement a periodic list of zero-tested updates. Section 7 supplies the computability reduction, including irreversible source programmes. Section 8 gives the restricted lower bound. The construction builds on the clock and gate methods of de Ferri\`ere \cite{ut}, and the three sweeps and output convention of Miropolskiy \cite{tag13,tag12} and Cappallo \cite{cap}. All identities needed for the new table are given below.
+
+\newpage
+\sect{Three sweeps and a late zero test}
+Number positions from zero. Let $F_q(w)$ concatenate, in order, the productions at positions of parity $q$. Use $\oplus$ for addition in $\F$, with lengths reduced modulo two. Let $\cut_q$ drop the first $q$ letters. Then
+\[
+ F_q(XY)=F_q(X)F_{q\oplus |X|}(Y),\qquad
+ \cut_q(w)\ \longrightarrow^{*}\ \cut_{q\oplus |w|}(F_q(w)).
+\]
+The second relation describes one sweep through all old letters, provided an unpaired last letter can consume a previously appended letter. Indeed, until the last pair, old letters precede every newly appended letter. Section 6 verifies availability. The bits are indices in this calculation. The machine stores only its queue.
+
+A command consists of three sweeps. Use $u$ for the first starting parity, $q$ for its local value, and $p,k$ for local parities on sweeps two and three. Set
+\[
+ C=P(\ww{G}),\quad B=P(\ww{A}),\quad W=P(\ww{t}),\qquad
+ C_h=C\ee^h\quad(0\le h\le 2).
+\]
+An exponent $E\ge0$ is represented by $W^{2^E}$. The following words are obtained by reading alternating letters. The entries in the last two columns are the second projections of the indicated first projections.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Block, first parity & First projection & $p=0$ & $p=1$\\\midrule
+$C_h,q$ & $B\ww{y}^{4q}$ & $\ww{GG}\zz^{2q}$ & $\ww{yGyezz}\zz^{2q}$\\
+$W,0$ & $\ww{bzbbbzbb}$ & $\ww{tttt}$ & $\ww{etet}$\\
+$WW,1$ & $\ww{bbbb}$ & $\ww{tt}$ & $\ww{tt}$\\
+$W,1$ & $\ww{bb}$ & $\ww{t}$ & $\ww{t}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All first projections have even length. Thus $p$ is constant throughout a command on these blocks, and $k$ starts at $p$. Only the last row can change $k$.
+
+\begin{lemma}\label{local}
+Call $(p,k)=(1,0)$ destructive. The third projection of $C_h$ is $C_{q+p}$ in all live cases and $\ww{zz}\ee^{q+1}$ in the destructive case, with ordinary addition in the superscripts and subscripts. Both words have parity $q\oplus p$. A tile on $q=0$ gives two tiles in live cases and disappears in the destructive case. On $q=1$ each pair of tiles gives one. A single remaining tile on $q=1$ toggles $k$ and yields $W$ at entering $k=0$, or $\varepsilon$ at entering $k=1$.
+\end{lemma}
+\begin{proof}
+Read positions $k,k+2,\ldots$ of the last two columns. In particular the two $\ww{y}$'s of $\ww{yGyezz}$ produce $\ww{zz}$ precisely on lane zero. The trailing $\zz^{2q}$ always gives $\ee^q$. The single $\ww{t}$ has odd length.
+\end{proof}
+A request to decrease exponent zero is an \emph{underflow}. In ordinary computation there is at most one per command, always at $p=0$. Then it restores its tile and changes the next first parity to $1$. Without an underflow the next first parity is $p$. All clocks remain live in both cases. A separate underflow at $p=1$ will terminate the run.
+
+\newpage
+\sect{One clock with many shifted outputs}
+Take a power of two $L$ and any $L$-periodic bit stream $g$ on the integers. Write $Sf(t)=f(t-1)$ and $\Delta=1+S$ over $\F$. The identity $(1+S)^{2^b}=1+S^{2^b}$ gives $\Delta^L g=0$. Define
+\[
+ m_j(t)=\Delta^{j+1}g(t)\quad(0\le j\le L),\qquad
+ x_i(t)=m_{i-1}(t)\oplus m_i(t)\quad(1\le i\le L).
+\]
+Place $L$ cells in order, with the parity of the $i$th padding $h_i$ equal to $x_i(t)$. Put counters at gaps between cells. The sum of the padding bits strictly after gap $j$ (after the first $j$ cells) is $m_j(t)$, by telescoping. All counters have even length.
+
+\begin{lemma}\label{clock}
+Suppose the virtual word at time $t$ has these padding parities and the physical first parity is $u=g(t-1)\oplus f$, where $f$ is a bit. The second parity is $p=g(t)\oplus f$. The first parity at gap $r-1$, for a power of two $r\le L$, is
+\[
+ s_r=g(t-r)\oplus f .
+\]
+After an ordinary command the padding invariant holds at $t+1$, and $f$ toggles if and only if there was an underflow. Even for a destructive command each cell's output retains the predicted new length parity.
+\end{lemma}
+\begin{proof}
+The total parity is $m_0(t)$, proving the formula for $p$. The parity at gap $j$ is $p\oplus m_j(t)$. For $j=r-1$ use $\Delta^r g=g+S^r g$. At cell $i$ the local $q$ is $p\oplus m_{i-1}(t)$. The next padding parity is therefore
+\[
+ q\oplus p=m_{i-1}(t)=m_{i-1}(t+1)\oplus m_i(t+1)=x_i(t+1).
+\]
+The equality in the middle is the backward-difference recurrence. By Lemma~\ref{local} the third parity at exit is $p$ toggled once per underflow. This proves the claim, with the last assertion about parities applying to destructive cells individually.
+\end{proof}
+
+\lead{What is programmable.} Each counter sees a shift of just one stream. We cannot choose all its commands independently of the other counters. Instead we prescribe only the few positions at which an underflow can change the net update. At all other times we arrange balanced changes. The choice of gap distances makes the prescribed positions disjoint.
+
+\lead{Initial word.} Use $h_i=x_i(0)$, $f=0$, and cut the virtual word by $g(-1)$. For the schedule below $g(-1)=1$. Every counter of initial logical value $v$ starts with exponent $4v+2$. The first seven cells precede the first counter. Thus the initial cut removes only an $\ww{A}$. This prescription and the finite schedule below completely specify the encoder from a gate programme.
+
+\lead{A small check on the indices.} With $L=8$ and $g=10000000$, the masks for gaps $0,1,3,7$ at successive times are
+\[
+ \begin{array}{c|cccc}
+  j&0&1&3&7\\\hline
+  m_j&11000000&10100000&10001000&00000000
+ \end{array}
+\]
+For instance $m_3=\Delta^4g=g+S^4g$. With $f=0$, XOR with $p=g(t)$ gives $00001000$ at gap 3. This is an illustration of the clock lemma alone, before adding any data schedule.
+
+\newpage
+\sect{A periodic schedule with disjoint prescriptions}
+A gate tests a register $i$ for zero. If it is zero, add $\delta_j\in\{-1,0,1\}$ simultaneously to the other registers, preserving $i$. A requested decrement on a firing gate must have positive target. Repeat a finite list of $a$ such gates. A distinguished flag $Q$ is tested after each list. Zero means that the output is ready.
+
+Use counters $0,\ldots,n-1$ in order. Counter 0 is an extra trigger initially 1. Counter 1 is the output and $Q$ is distinct from both. The original gates never access the trigger. Let $R$ be the least power of two at least $a+1$. Place the $a$ gates in the first $a$ rounds, then empty rounds, and a gate testing $Q$ with $\delta_0=-1$ in the last round. Define
+\[
+ r_i=8\cdot4^i,\qquad B_0=4r_{n-1},\qquad L=R B_0 .
+\]
+Put counter $i$ after $r_i-1$ cells. Start with $g=0101\cdots$ of period $L$. For each round starting at $b=\ell B_0$, $0\le\ell<R$, overwrite the following strings. Positions are cyclic modulo $L$. The six commands starting at $\tau=b+r_i$ are the test window for $i$ in that round.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+First position in $g$ & Condition & Bits in increasing time\\\midrule
+$b-2$ & Every round & $\ww{11\,100110\,00}$\\
+$b+r_i$ & $\ell=i=0$ & $\ww{100110}$\\
+$b+r_i$ & Otherwise & $\ww{010101}$\\
+$b+r_i-r_j,\ j\ne i$ & $\delta_j=-1$ & $\ww{100110}$\\
+ & $\delta_j=0$ & $\ww{010110}$\\
+ & $\delta_j=1$ & $\ww{010101}$\\\bottomrule
+\end{tabular}
+\end{center}
+Use the round's update vector only in the window of its designated test. For all other windows take the zero vector. In particular all windows of counter 0 have zero vector.
+
+\begin{lemma}\label{disjoint}
+These assignments are consistent and no two prescribed intervals overlap.
+\end{lemma}
+\begin{proof}
+Within a round the offsets $0,r_i,r_i-r_j$ with $i\ne j$ are distinct multiples of eight. For a positive difference, removing the largest power of four dividing $(r_i-r_j)/8$ leaves $4^{i-j}-1\ge3$, congruent to 3 modulo 4. This determines both indices and distinguishes a difference from a single power. Negative differences follow by negation. All offsets have magnitude at most $r_{n-1}$, so consecutive rounds, including the wrap, are separated by at least $2r_{n-1}$ between centres. An ordinary interval spans offsets $0$ through $5$ from its centre, and the central interval spans $-2$ through $7$. Even at distance eight the intervals are disjoint.
+\end{proof}
+In particular the choice of ratio four matters. With ratio two, $r_{i+1}-r_i=r_i$ would impose two prescriptions on the same positions.
+
+\lead{Example.} For three counters (trigger, output, flag), an empty gate list and a final flag test, $r=(8,32,128)$ and $L=512$. The flag window starts at 128. The stream positions $128,120,96,0$ begin the strings $010101,100110,010110,100110$ governing the second parity, trigger, output and flag, respectively. When the flag is zero the trigger loses four exponent units and the output keeps its value.
+
+\newpage
+\sect{Simulation of a gate}
+Define the periodic integer height by $H(t+1)=H(t)+1-2g(t)$ and $H(-2)=2$. Every ordinary pair is $01$ or $10$, hence has zero net change. The central ten bits also balance, and their successive heights are
+\begin{center}
+\begin{tabular}{@{}c|rrrrrrrrrrr@{}}
+$t-b$ & $-2$ & $-1$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\hline
+$H(t)$ & 2 & 1 & 0 & $-1$ & 0 & 1 & 0 & $-1$ & 0 & 1 & 2
+\end{tabular}
+\end{center}
+Thus $H=2$ at even times outside the central intervals, and $H\ge1$ outside offsets 0 through 6. In particular $H(-r_j)=2$ for all $j$. At $\tau=b+r_i$ and at $\tau+6$ each $j\ne i$ sees height 2 at its shifted time. Indeed its six prescribed bits are disjoint from the central interval, and an endpoint at offset $-2$ also has height 2.
+
+\begin{lemma}\label{gate}
+Outside the interiors of the six-command windows, until the terminating window, $f=0$ and the exponent at counter $j$ is
+\[
+ E_j(t)=4v_j+H(t-r_j),
+\]
+where $v_j$ is its logical value after completed windows. Each ordinary window realizes its designated gate, or the identity for a zero update vector.
+\end{lemma}
+\begin{proof}
+The formula holds initially. Between windows the successive signs follow $g(t-r_j)$ with no flip. A decrease from zero cannot occur there. The only extra zero of the height at an exit is followed by an increase.
+
+In a window for $i$ the unflipped bits of $i$ are $100110$. For $v_i>0$ its minimum exponent is at least 3. All other exponents start at $4v_j+2$, with balanced pairs and minimum at least 1. No underflow occurs, so the height formula is restored. This includes the special first window whenever the trigger is positive.
+
+For $v_i=0$ in an ordinary window the second parity before applying the flip has bits $010101$. The following computation uses Lemmas~\ref{local} and \ref{clock}.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Offset & 0&1&2&3&4&5\\\midrule
+Entering $f$ &0&1&0&0&0&1\\
+Actual $p$ &0&0&0&1&0&0\\
+Tested sign bit &1&1&0&1&1&1\\
+Tested exponent before command &0&0&0&1&0&0\\
+Underflow at $i$ &1&1&0&0&1&1\\\bottomrule
+\end{tabular}
+\end{center}
+The other counters have actual signs $110111$, $000111$, $000100$ for updates $-1,0,+1$, respectively, obtained by flipping offsets 1 and 5 in their prescribed strings. Their net changes are $-4,0,+4$. The decreasing case starts at least at 6 and the others start at least at 2, so none underflows. The tested exponent returns to zero and $f$ returns to zero. This also proves the induction for dummy tests.
+\end{proof}
+
+\newpage
+\sect{Observation and destruction}
+The trigger remains 1 until the last gate detects $Q=0$. That gate reduces the trigger to 0. Its own window has already passed in that round. All subsequent windows of the same period have zero update. The first window of the next period is therefore reached with trigger 0 and unchanged output $y$. Write $T$ for its starting time, so $T\equiv 8\pmod L$.
+
+\begin{lemma}\label{wipe}
+Two commands from $T$ leave a word of even length consisting of seven factors $\ww{zz}\ee^{1+q}$, where the bits $q$ may differ. The literal computation then halts at $\ee$.
+\end{lemma}
+\begin{proof}
+At $T$ the first seven cells precede the singleton trigger. We have $p=k_{\rm initial}=g(T)=1$ and $s_{r_0}=g(T-8)=1$. The trigger disappears and flips $k$ to zero. Every later counter requests an increase since its prescribed six bits start with zero. All these counters vanish and the $L-7$ later cells produce $\ww{zz}\ee^{1+q}$. The first seven cells survive. The final cut is zero.
+
+The full residue has parity $m_0(T+1)=g(T+1)\oplus g(T)=1$ by the parity assertion of Lemma~\ref{clock}. Thus $u'=0$ and $p'=1$. On the first sweep of this second command each of the $L-7$ erased cells contributes exactly one $\ee$, independently of position. The surviving cells contribute even lengths. Consequently $k'_{\rm initial}=1\oplus (L-7\bmod 2)=0$. The suffix of $\ee$'s now produces nothing. The seven surviving cells all see $(1,0)$ and are erased with no final cut.
+
+For the parity of these seven factors only, compare the second command with the hypothetical full clock. Its surviving prefix starts with the right bits at $T+1$, and $u'\oplus p'=m_0(T+1)$. The same local calculation as in Lemma~\ref{clock} gives total parity
+\[
+ m_0(T+2)\oplus m_7(T+2)
+   =g(T+1)\oplus g(T+2-8)=0\oplus0=0 .
+\]
+Here the third digit of $100110$ is essential. The next sweep consumes an even length and selects one $\zz$ from each pair, giving $\ee^7$. Three steps leave $\ee$.
+\end{proof}
+
+\lead{Physical validity.} Every command above starts with at least seven clock cells, including the second erasure command. The first actual letter on sweep one is $\ww{A}$ on either cut. On sweep two it is $\ww{d}$ or $\ww{v}$. Both sweeps have an early productive step. A third sweep starting on lane 1 selects $\ww{G}$ in the first cell. On lane 0 it selects $\ww{G}$ or $\ww{y}$. All supply the possible final partner. Each command takes finitely many positive steps.
+
+\lead{No extra reports.} At a normal boundary the first two groups are $8\cdot2^{E_0}$ and $8\cdot2^{E_1}$. Until $T$, $E_0>0$. Indeed it is positive in its own earlier windows, in every other test window by the bounds in Section 5, and between tests by the height formula. At $T$, $E_0=0$ and $E_1=4y+2$. Strictly inside sweep one a new $\ww{d}$ persists. Sweep two contains no $\ww{A}$. On sweep three, while any old letter remains at the front it cannot be $\ww{A}$, since old letters are drawn from $\{\ww{G},\ww{y},\ee,\zz,\ww{t}\}$. After the first erasure command no $\ww{a}$ ever reappears. Thus exactly the word at $T$ reports.
+
+\newpage
+\sect{From programmes to words}
+We spell out the source reduction to fix the hypotheses of the simulation. This part uses the reversible transformation and latch construction in \cite{ut,tag13}. Take finite deterministic register machines with a fresh entry and a terminal halt. Allowed edges are unconditional unit increment, decrement enabled at positive values, zero test, positive test and no-op. Require exactly one enabled edge at nonterminal configurations. In a reversible machine we also require at most one enabled inverse edge at any configuration, exchanging increment and decrement and retaining the predicates of tests. For a transformed machine forward progress need only hold on reachable nonterminal states.
+
+\lead{Recording history.} Number the original edges $0,\ldots,h-1$. Add initially zero registers $J,U$. On edge $i$ perform its original operation, then enter a private loop through a test $U=0$. Transfer $J$ to $U$ one unit at a time, using separate decrement and increment states and testing $U>0$ on re-entry. When $J=0$, enter position $i$ of a chain for the destination state. Its positions $0,\ldots,h$ each increment $J$ and test $J>0$ before advancing. At position $h+1$, if $U>0$ decrement $U$ and test $J>0$ back to position 0. Otherwise exit on $U=0$ to the destination base state. Omit chains for states without incoming edges. The net transformation is
+\[
+ (J,0)\longmapsto ((h+1)J+h+1-i,\ 0).
+\]
+The loop entries are distinguished backwards by $U=0$ versus $U>0$. Incoming paths at a chain position have disjoint $J=0$ and $J>0$ predicates, with at most one private entrance per position. All other targets have at most one incoming edge. Each transfer and chain traversal finishes, so this is a reversible simulation preserving the original data at base states.
+
+\lead{One edge by zero-tested gates.} Use one flag per state, zero precisely at the current state, one latch per edge initially 1, and a constant zero register. In a first pass over edges, lower a latch by one if its source is current and its predicate holds. Temporarily add the predicate's failure bit to the source flag, test that flag, and undo the changes. For a positive predicate add $[r=0]$. For a zero predicate add 1 unconditionally then subtract $[r=0]$. Undo in reverse order. In a second pass use each latch as a zero test to apply its edge's data change and move the zero flag, with no flag change for a self-loop. Finally use the first pass on inverse edges, restoring the selected latch by a unit increase. Exactly the chosen latch is restored by backward determinism. Every firing decrement is valid. For immediate halt use an empty list. Take the halt-state flag as $Q$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Fix a register interpreter for $(p,x)\mapsto\varphi_p(x)$ by ordinary register-machine universality \cite{minsky}. Finitely many registers suffice. For example, two stacks of tape digits can be held as integers, with push and pop by fixed-base multiplication and division using transfer loops and finite control. Use separate input registers, an output register, a fresh entry and disjoint branches. Apply the preceding finite transformations and Sections 3--4. No source execution is required to compute the word. Each continuing period performs one reversible edge and restores the schedule. An infinite run gives infinitely many literal steps in silence. On halt, Section 6 proves unique correct output and a later singleton halt. Both maps are total computable.
+\end{proof}
+
+\newpage
+\sect{A matching bound for a local interface}
+Use rational column vectors $[w]$ of letter counts and the production matrix $M$ with $M[x]=[P(x)]$ for letters $x$. For all words, $[F_0(w)]+[F_1(w)]=M[w]$. Write $e,z,y,t$ for the unit columns of the corresponding distinct letters, $c=[C]$ and $w=[W]$.
+
+\begin{theorem}\label{restricted}
+Suppose $Me=0$, $Mz=e$, $My=z$, and words $C,W$ satisfy
+\[
+ (M^3-6I)c\in\langle e,z\rangle,\quad c\notin\langle e,z\rangle,\qquad
+ Mt=w,\quad M^2w=8t+2e,\quad y\in\operatorname{im}M .
+\]
+Then the alphabet has at least ten letters. These assumptions follow, in particular, from the table of first and second projections in Section 2 together with $P(\ww{G})=C$, $P(\ww{t})=W$, the indicated erasure chain and $C$ containing a letter outside $\{\ee,\zz\}$. No bound on production lengths is needed.
+\end{theorem}
+\begin{proof}
+Take $v$ with $Mv=y$. Its chain $v,y,z,e$ has length four, so $X^4$ divides the minimal polynomial. In the quotient by $\langle e,z\rangle$ the nonzero image of $c$ is killed by $X^3-6$, irreducible by Eisenstein at 2. This contributes that entire factor.
+
+For the data, $M^3w=8w$ and $w\ne0$. Its vector minimal polynomial divides $(X-2)(X^2+2X+4)$. The quadratic alone is impossible since $M^2w+2Mw+4w$ is nonnegative and nonzero. The linear factor alone would give $4w=8t+2e$, contradicting integrality at the $\ee$ coordinate. Hence the whole cubic divides the minimal polynomial. The three factors are pairwise coprime, yielding degree at least $4+3+3=10$.
+
+To check the hypotheses for the interface, sum over the second projections of $W$ on both first lanes. This gives $M^2w=8t+2e$. Summing all eight third projections of $C$ gives $M^3c=6c+4z+8e$. For $U=F_0(C)$, the counts of the two second projections are $2[\ww{G}]$ and $2y+[\ww{G}]+e+2z$. Each belongs to $\operatorname{im} M$ since a projection concatenates productions. Subtract half the first from the second and use $e,z\in\operatorname{im}M$ to get $y\in\operatorname{im}M$.
+\end{proof}
+
+\lead{Consequences and scope.} For the ten-letter table the characteristic and minimal polynomials both equal $X^4(X^3-6)(X^3-8)$. The graph has two nontrivial strongly connected components, the cycles on $\ww{A,d,G}$ and $\ww{a,b,t}$, feeding the delay chain. In particular neither two copies of $X^3-6$ nor a factor $X^2-5$ is necessary under the evaluation convention. No converse from a matrix to a working word simulation is used.
+
+\begin{corollary}
+The halting set of this fixed table is many-one complete among computably enumerable sets.
+\end{corollary}
+\begin{proof}
+Simulation enumerates the halting set by dovetailing. For any c.e.\ set, fix a programme $p$ with that domain and map $x$ to $E(p,x)$. Theorem~\ref{main} gives both directions.
+\end{proof}
+
+\lead{A warning about order.} The two binary tables with $P(0)=\varepsilon$ and $P(1)$ equal to $1100$ or $1010$ have the same matrix. From $11$ the first enters the cycle $1100,001100$. The second reaches $(10)^2$, then $(10)^3$, and in general increases the number of pairs by one per step. Even boundedness of this particular orbit is lost on passing to the matrix.
+
+\newpage
+\sect{Checks, comparisons and open problems}
+\lead{Computational checks.} In the \href{https://github.com/nikat/minimal-universal-computing-system/tree/3deba33d590c46110f231bbc593772c3140d8de8/experiments/tag10}{Tag10 experiments at 3deba33d590c}, run \texttt{python3 verify.py --literal} with assertions enabled. The simulator checks the decoder on every word where its necessary initial-letter and exclusion conditions hold. A second computation projects entire sweeps and verifies the exponent formula against actual tile counts. Times count individual deletions of pairs, starting at zero.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Gate example& Input length & $L$ & Report time & Value & Halt time \\\midrule
+Return 1 &7,537&512&4,754,363&1&4,764,518\\
+Increment 0 &11,711&1,024&17,689,394&1&17,707,986\\
+Decrement 1 &12,669&1,024&16,925,353&0&16,943,102\\
+Clear flag &12,677&1,024&16,850,600&0&16,868,571\\
+Two periods &28,037&1,024&35,432,932&0&35,450,903\\
+Positive test input &44,423&4,096&261,426,396&0&261,497,053\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each ended at $\ee$. A separate loop produced no report in the first 15,201,922 steps. The gate examples directly test the physical construction. The history transformation is exercised separately at gate level. These finite checks do not prove universality. Space grows exponentially in both register values and the number of registers. This is compatible with total computability of the encoder.
+
+\lead{Finite search.} The companion \texttt{search.py} tests all 115,974 nontrivial partitions of the ten symbols. Allowing any one mapped production per class, no choice preserves the empty rule and twenty specified three-sweep outputs. This excludes only that particular way to compress the table.
+
+\lead{Comparison.} Cocke and Minsky proved universality at deletion two \cite{cm}. Wang and Maslov analysed parameter boundaries \cite{wang,maslov,dm07}. Neary's binary systems vary the deletion number \cite{neary}. De Mol's three-letter Collatz reduction \cite{collatz} does not supply a universal evaluator. De Ferri\`ere's UT6 \cite{ut} uses queue repetition as a signal. Cappallo's fifteen-letter version \cite{cap}, Tag13 and Tag12 \cite{tag13,tag12} address natural halting and output. The Tag13 Lean theorem covers the source simulation, with register universality external. Its proof does not certify the ten-letter table. In the present construction the late test leaves the second parity common to all cells. This permits one clock family and replaces independently specified masks by shifts. The pair $\ww{zz}$ transfers a final parity change to a second destructive command.
+
+\lead{Unrestricted minimum.} For a binary alphabet, De Mol's reachability theorem \cite[Theorem 1]{dm10} decides whether one of the three words $\varepsilon,0,1$ is reached. Her convention appends before deleting and can proceed past a singleton. Up to first entry into this finite set the two dynamics coincide, so the reachability disjunction decides the present halting question. A unary alphabet is covered by adding an unused symbol. Thus the present argument gives $3\le n_{\min}\le10$. It leaves open every possible reduction below ten outside Theorem~\ref{restricted}. A proof of universal decidability up to ten is ruled out by the corollary.
+
+\lead{Status.} This is an AI-assisted research draft. The proof is mathematical. The \href{https://github.com/nikat/minimal-universal-computing-system/blob/3deba33d590c46110f231bbc593772c3140d8de8/lean/Tag10/Cells.lean}{draft Lean source} concerns finite identities only and has not been compiled here. No priority or independent certification is claimed.
+
+\newpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\bibitem{cm} J. Cocke and M. Minsky. Universality of tag systems with $P=2$. \emph{Journal of the ACM} 11(1), 15--20, 1964. \href{https://doi.org/10.1145/321203.321206}{doi:10.1145/321203.321206}.
+\bibitem{wang} H. Wang. Tag systems and lag systems. \emph{Mathematische Annalen} 152, 65--74, 1963. \href{https://gwern.net/doc/cs/computable/1963-wang.pdf}{Article}.
+\bibitem{maslov} S. Yu. Maslov. On E. L. Post's tag problem. \emph{Trudy Mat. Inst. Steklov.} 72, 1964. Russian original. Historical result cited via \cite{dm07}.
+\bibitem{dm07} L. De Mol. Study of limits of solvability in tag systems. MCU 2007. \href{https://www.clps.ugent.be/sites/default/files/publications/MCU07_r.pdf}{Author's version}.
+\bibitem{collatz} L. De Mol. Tag systems and Collatz-like functions. \emph{Theoretical Computer Science} 390, 92--101, 2008. \href{https://doi.org/10.1016/j.tcs.2007.10.020}{doi:10.1016/j.tcs.2007.10.020}.
+\bibitem{dm10} L. De Mol. Solvability of the halting and reachability problem for binary 2-tag systems. \emph{Fundamenta Informaticae} 99(4), 435--471, 2010. \href{https://doi.org/10.3233/FI-2010-257}{doi:10.3233/FI-2010-257}. See also \href{https://www.logica.ugent.be/sites/default/files/publications/FI_Solv.pdf}{the author's manuscript}, Definition 1 and footnote 1.
+\bibitem{neary} T. Neary. Undecidability in binary tag systems and the Post correspondence problem for five pairs of words. STACS 2015. \href{https://www.research-collection.ethz.ch/entities/publication/a4094a87-b2b4-44bf-ba88-19664707a34e}{Published version}. The \href{https://arxiv.org/abs/1312.6700}{arXiv version} has a different title.
+\bibitem{minsky} M. Minsky. \emph{Computation: Finite and Infinite Machines}. Prentice-Hall, 1967. Chapters 11 and 14.
+\bibitem{ut} L. de Ferri\`ere (wraitii). \emph{A universal six-symbol 2-tag system with cycle detection}. \href{https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2}{Repository, revision 036871664d88}, 2026. In particular \texttt{SixSymbol.one\_period} and \texttt{ReversibleCounter}. See also \href{https://esolangs.org/wiki/UT6}{UT6}.
+\bibitem{cap} T. Cappallo. \emph{Universal function evaluation by a 15-symbol 2-tag system}. \href{https://hexagonmath.org/2612.00127v2}{Hexagon 2612.00127v2}, 2026. Version 1 treated natural halting with sixteen letters.
+\bibitem{tag13} N. Miropolskiy. \emph{A 13-symbol 2-tag system for universal function evaluation with natural halting}. \href{https://github.com/nikat/minimal-universal-computing-system/blob/2b73a423f41f58f2d42ab1a66fff517b7f270dfe/paper/Tag13.pdf}{Paper} and \href{https://github.com/nikat/minimal-universal-computing-system/tree/2b73a423f41f58f2d42ab1a66fff517b7f270dfe/lean}{Lean sources}, 2026.
+\bibitem{tag12} N. Miropolskiy. \emph{Tag12}. \href{https://github.com/nikat/minimal-universal-computing-system/tree/2b73a423f41f58f2d42ab1a66fff517b7f270dfe/tag12}{Construction, proof and tests}, revision 2b73a423f41f, 2026.
+\end{thebibliography}
+\end{document}
