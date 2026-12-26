@@ -4,15 +4,15 @@
 
 Research by **Nikita Miropolskiy** on small universal machines, with executable examples and formal proofs in Lean.
 
-[Publications](papers/README.md) · [Lean verification](lean/README.md) · [Tag12 experiments](experiments/tag12/README.md) · [Tag10 draft](papers/tag10/README.md)
+[Publications](papers/README.md) · [Lean verification](lean/README.md) · [Tag10 experiments](experiments/tag10/README.md) · [Русское описание](experiments/tag10/README.ru.md)
 
 ## Tag10 · ten symbols and one report
 
-[Ten symbols suffice for universal 2-tag evaluation with natural halting](papers/tag10/README.md) presents a ten-letter table and a mathematical argument for a single correct report followed by a halt at `e`. The construction uses one clock and shifts a periodic sequence to control different counters. The lower bound of ten in the draft applies to a restricted class of local rules. The unrestricted minimum remains open.
+[A 10-symbol 2-tag system for universal function evaluation with natural halting](papers/natural-halting/v2/README.md) improves [Cappallo's upper bound](https://hexagonmath.org/2612.00127v2) from 15 symbols to 10. One periodic bit stream controls all counters. On a terminating run the decoder reads the answer from the current word exactly once. The queue then halts at a single `e`. On a divergent run the decoder stays silent forever.
 
-[PDF](papers/tag10/v1/Tag10.pdf) · [LaTeX](papers/tag10/v1/main.tex) · [Reproduce the examples](experiments/tag10/README.md) · [Русское описание](experiments/tag10/README.ru.md)
+[Read the paper](papers/natural-halting/v2/Tag10.pdf) · [LaTeX](papers/natural-halting/v2/main.tex) · [Lean proof](lean/Tag10/README.md) · [Reproduce the examples](experiments/tag10/README.md)
 
-The [Tag10 Lean proof](lean/Tag10/README.md) now covers the complete simulation. [Tag10.universal](lean/Tag10/Machine.lean) proves exactly one report on terminating runs and silence on infinite runs. The archived research draft predates this verification.
+Lean verifies the complete simulation of standard deterministic counter machines. The paper also proves that ten symbols are necessary for two restricted classes of three-sweep constructions. The unrestricted minimum remains open.
 
 ## Publications
 
@@ -22,12 +22,10 @@ How small can a fixed alphabet be if an ordinary 2-tag system must compute an ar
 
 | Version | Status | Alphabet | Materials | Lean 4.19.0 |
 | --- | --- | ---: | --- | --- |
-| [v2](papers/natural-halting/v2/README.md) | In preparation | 10 | [Research draft](papers/tag10/README.md) · [Simulator](experiments/tag10/tag10.py) | Verified · [Tag10](lean/Tag10/README.md) |
+| [v2](papers/natural-halting/v2/README.md) | GitHub · 26 December 2026 | 10 | [PDF](papers/natural-halting/v2/Tag10.pdf) · [LaTeX](papers/natural-halting/v2/main.tex) | Verified · [Tag10](lean/Tag10/README.md) |
 | [v1](papers/natural-halting/README.md#version-1) | [Hexagon 2612.08563v1](https://hexagonmath.org/2612.08563v1) · 26 December 2026 | 13 | [PDF](papers/natural-halting/v1/Tag13.pdf) · [LaTeX](papers/natural-halting/v1/main.tex) | Verified · [Tag13](lean/README.md#the-tag13-model) |
 
-The smallest construction verified in Lean here uses **10 symbols**. [Tag12](lean/Tag12/README.md) is an intermediate construction with paired clocks and a six-command zero test. The published first version describes the 13-symbol construction.
-
-All three systems simulate standard deterministic counter machines. When the source halts, a decoder reads the correct result before the queue stops at a single `e`. All reports agree. If the source runs forever, the queue runs forever in silence. The [verification notes](lean/README.md#the-theorem) explain where the classical universality of register machines enters the argument.
+The [first version](papers/natural-halting/v1/Tag13.pdf) used 13 symbols. [Tag12](lean/Tag12/README.md) is an intermediate construction with paired clocks and a six-command zero test. Both permit multiple agreeing reports. The [Tag10 proof guide](lean/Tag10/README.md) explains the stronger output guarantee and how the classical universality of register machines enters the argument.
 
 ## Reproduce the results
 

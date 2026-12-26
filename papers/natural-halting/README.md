@@ -10,7 +10,7 @@ The simulation proves correct reports followed by a singleton halt on terminatin
 
 | Property | v1 · Tag13 | v2 · Tag10 |
 | --- | --- | --- |
-| Manuscript | [Published preprint](https://hexagonmath.org/2612.08563v1) | [In preparation](v2/README.md) |
+| Manuscript | [Published preprint](https://hexagonmath.org/2612.08563v1) | [PDF](v2/Tag10.pdf) · [LaTeX](v2/main.tex) |
 | Production table | [13 letters](../../lean/Tag13/Basic.lean) | [10 letters](../../lean/Tag10/Cells.lean) |
 | Reports on a terminating run | All agree | Exactly one |
 | Clock | Multiple tracks | One periodic stream with shifted outputs |
@@ -40,7 +40,11 @@ The output is `build/main.pdf`. The [Tag13 examples](../../lean/README.md#exampl
 
 ## Version 2
 
-The revision in preparation uses [Tag10](../../lean/Tag10/README.md). The [earlier research draft](../tag10/README.md) gives the construction.
+**A 10-symbol 2-tag system for universal function evaluation with natural halting**
+
+26 December 2026 · GitHub · [PDF](v2/Tag10.pdf) · [LaTeX](v2/main.tex) · [Proof revision 489a3de1283c](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag10)
+
+The ten-symbol construction gives exactly one correct report before natural halting. Sections 9–13 prove matching lower bounds for two restricted classes of constructions. The [earlier research draft](../tag10/README.md) predates the complete simulation proof.
 
 The intermediate construction Tag12 stores each clock bit across two cells and omits the letter `v`. The [mathematical argument](../../experiments/tag12/proof.md) and [Lean proof](../../lean/Tag12/README.md) cover direct inputs and shorter packed inputs. The [Python checks](../../experiments/tag12/README.md#reproduce) compare the two formats.
 

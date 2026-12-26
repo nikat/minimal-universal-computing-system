@@ -2,15 +2,15 @@
 
 Each work has a page linking its manuscript versions to the corresponding proofs and experiments.
 
-| Work | Published preprint | In preparation |
+| Work | First version | Latest revision on GitHub |
 | --- | --- | --- |
-| [Universal function evaluation with natural halting](natural-halting/README.md) | [v1 · 13 symbols](natural-halting/v1/Tag13.pdf) · [Hexagon](https://hexagonmath.org/2612.08563v1) | [v2 · 10 symbols](natural-halting/v2/README.md) |
+| [Universal function evaluation with natural halting](natural-halting/README.md) | [v1 · 13 symbols](natural-halting/v1/Tag13.pdf) · [Hexagon](https://hexagonmath.org/2612.08563v1) | [v2 · 10 symbols](natural-halting/v2/README.md) · [PDF](natural-halting/v2/Tag10.pdf) · [LaTeX](natural-halting/v2/main.tex) |
 
-## Research drafts
+## Archived research drafts
 
 [Ten symbols suffice for universal 2-tag evaluation with natural halting](tag10/README.md) · [PDF](tag10/v1/Tag10.pdf) · [Experiments](../experiments/tag10/README.md)
 
-The draft predates the [complete Lean verification of the simulation](../lean/Tag10/README.md). [Tag12](../lean/Tag12/README.md) is an intermediate construction.
+The [second version of the natural halting paper](natural-halting/v2/README.md) supersedes this draft. The draft predates the [complete Lean verification of the simulation](../lean/Tag10/README.md). [Tag12](../lean/Tag12/README.md) is an intermediate construction.
 
 ## Repository conventions
 
