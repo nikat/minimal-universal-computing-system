@@ -35,6 +35,10 @@ For two Tag10 examples, run the literal queue simulator from the repository root
 python3 experiments/tag10/verify.py --literal return1 plus
 ```
 
+### Standalone Tag10 proof for Palomar
+
+The [`palomar-tag10` branch](https://github.com/nikat/minimal-universal-computing-system/tree/palomar-tag10) contains a self-contained Lean 4.37.1 project with a [statement](https://github.com/nikat/minimal-universal-computing-system/blob/palomar-tag10/Challenge.lean) and [proof](https://github.com/nikat/minimal-universal-computing-system/blob/palomar-tag10/Solution.lean) for Comparator. It proves the counter-machine simulation with a local implementation of the reversible reduction. The paper's lower bounds and the classical universality of counter machines are outside this formalization.
+
 ### All three proofs
 
 Install [elan](https://lean-lang.org/install/) and Python 3.10 or newer. From the repository root run
@@ -57,3 +61,9 @@ See the [experiment guide](experiments/tag12/README.md#reproduce) for input size
 ## Credits
 
 The clock method and reversible simulation build on [UT6](https://esolangs.org/wiki/UT6) and Lancelot de Ferrière's [tag-systems](https://github.com/wraitii/tag-systems). The [provenance notes](lean/README.md#provenance) identify the upstream results and source revision. OpenAI ChatGPT assisted with the constructions, manuscript, Lean proofs and tests under the contributor's direction.
+
+## License
+
+© 2026 Nikita Miropolskiy. The original papers, Lean proofs, code, examples and documentation in this repository are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE).
+
+External dependencies retain their own terms. In particular, [`lean/verify.py`](lean/verify.py) downloads two [upstream Lean files](lean/README.md#provenance) separately.
