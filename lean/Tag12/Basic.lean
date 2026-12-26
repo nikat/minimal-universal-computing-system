@@ -1,12 +1,16 @@
--- Standalone Lean 4 draft for the finite identities, adapted from
--- nikat/minimal-universal-computing-system, lean/Tag13/Basic.lean.
--- No claim of end-to-end formal verification.
+-- The twelve productions and the finite identities for one cell or counter tile.
 namespace Tag12
 inductive Sym
   | e | z | y | I | D | i | d | H | G | a | b | t
   deriving DecidableEq, Repr
 open Sym
 abbrev Word := List Sym
+
+def alphabet : Word := [e,z,y,I,D,i,d,H,G,a,b,t]
+
+theorem alphabet_size :
+    alphabet.length = 12 ∧ alphabet.Nodup ∧ ∀ c : Sym, c ∈ alphabet := by
+  exact ⟨rfl, by decide, by intro c; cases c <;> decide⟩
 
 def prod : Sym → Word
   | e => []

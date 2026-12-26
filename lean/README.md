@@ -1,4 +1,8 @@
-# A 13-symbol ordinary 2-tag system with natural halting
+# Ordinary 2-tag systems with natural halting
+
+The package builds two developments in Lean 4.19.0. The [Tag12 proof guide](Tag12/README.md) covers the twelve productions, paired clocks, six-command guard, decoder, and both input formats. Its main theorems are [`Tag12.universal`](Tag12/Machine.lean) and [`Tag12.evaluation`](Tag12/Evaluation.lean).
+
+## Tag13
 
 This package proves an effective simulation of standard deterministic counter
 machines in Lean 4.19.0. The main result is `Tag13.universal` in
@@ -16,7 +20,7 @@ python3 verify.py --smoke
 
 The first run needs network access for Lean 4.19.0 and two pinned upstream
 Lean source files. No Mathlib or third-party Python packages are needed.
-Use `python3 verify.py` to omit the optional Python queue cross-check.
+Use `python3 verify.py` to omit the optional Python queue cross-checks. Both commands build and replay both developments.
 The script fetches missing dependencies only, checks their SHA-256 digests
 and stops on a mismatch. Once the sources and toolchain are present the Lean
 checks can be run offline.
@@ -26,16 +30,20 @@ python3 verify.py --deps-only
 lake build
 lake env lean --run Replay.lean
 python3 smoke.py
+python3 ../tag12/check_lean.py
 ```
 
 `Replay.lean` passes declared safe constants from each project and dependency
 module to Lean's kernel in the environment of that module's imports.
 It rejects new axiom declarations and direct references to `sorryAx`.
 The module-by-module approach keeps compiler-generated private declarations
-from different modules separate. This uses the Lean kernel again. It does
-not provide a separately implemented proof checker.
+from different modules separate. Replay requires both main theorems in each
+namespace. The standalone driver uses Lean's `withImportModules` to release
+each temporary environment before opening the next one. Only the IO driver
+needs this unsafe memory-management API. The proofs do not import the driver.
+Replay invokes the same Lean kernel a second time.
 
-## The model
+## The Tag13 model
 
 The alphabet is case-sensitive. The rules below are the entire table.
 The empty string is written as epsilon.

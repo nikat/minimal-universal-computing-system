@@ -4,7 +4,7 @@
 
 **Claim.** The fixed table in the [README](README.md#the-table) admits a computable encoder for standard deterministic counter machines and a fixed single-word decoder. If the source halts with output $r$, the decoder reports $r$ at least once, never reports a different value, and the queue halts at `e` strictly after its first report. If the source diverges, the queue runs forever without a report.
 
-This is a mathematical argument. It uses the counter-machine reduction of [Tag13, Section 5](../paper/Tag13.pdf). The new parts are the clock identities, the paired memory update, the zero-bias schedule and the checks inside each physical sweep.
+The [Lean development](../lean/Tag12/README.md) formalizes this argument for both direct and short inputs. It uses the counter-machine reduction of [Tag13, Section 5](../paper/Tag13.pdf). The new parts are the clock identities, the paired memory update, the zero-bias schedule and the checks inside each physical sweep.
 
 ## 1. Three sweeps
 
