@@ -1,0 +1,110 @@
+version: "v0.4"
+
+project:
+  name: "A ten-symbol 2-tag system simulating deterministic counter machines"
+  description: >-
+    One fixed production table on ten letters simulates every finite deterministic
+    counter machine with zero tests and legal unit updates. A total encoder maps
+    the program, initial registers and chosen output register to a finite word.
+    If the machine halts with value y, a fixed decoder sees y at exactly one
+    step and the queue later halts on the single letter e. If the machine
+    never halts, the queue runs forever and the decoder stays silent.
+    The proof accounts for every deletion of a pair, including steps between
+    simulated instructions.
+  authors: ["Nikita Miropolskiy"]
+  responsible_maintainers: ["Nikita Miropolskiy"]
+  license: "CC-BY-4.0"
+
+classification:
+  arxiv: ["cs.FL", "cs.LO"]
+  msc2020: ["68Q04", "68Q45"]
+
+sources:
+  - title: "A 10-symbol 2-tag system for universal function evaluation with natural halting"
+    type: paper
+    authors: ["Nikita Miropolskiy"]
+    id: "https://github.com/nikat/minimal-universal-computing-system/blob/8eafdbb7981d2a8e4ac71052a9a711ea25e92e72/papers/natural-halting/v2/Tag10.pdf"
+    location: "Version 2, sections 1–8, especially the table and decoder in section 1 and the formal claim in section 8"
+    relationship: formalizes
+    note: "The counter-machine simulation underlying Theorem 1, including the uniqueness of the report."
+    author_endorsement: participated
+  - title: "A universal six-symbol 2-tag system with cycle detection"
+    type: paper
+    authors: ["Lancelot de Ferrière"]
+    id: "https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2"
+    relationship: background
+    note: "Reversible history and binary differences provide the mathematical background."
+
+related_formalizations:
+  - id: "https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag10"
+    relationship: builds-on
+    note: >-
+      Port of the author's Lean 4.19 queue proof with a new local proof of the
+      source-machine reduction and an explicit finite transition interface.
+  - id: "https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean"
+    relationship: other
+    note: >-
+      The earlier Tag10 project imported SixSymbol and ReversibleCounter.
+      This development reimplements the necessary mathematical constructions
+      locally and has no external Lean packages.
+
+status:
+  scope: >-
+    Exact simulation for every machine satisfying Machine.Standard, including
+    the initial halt case and divergence. The existence of a universal register
+    interpreter, computability in a chosen numbering, and the restricted
+    lower bounds are outside this claim.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT 6.3 Astra", "GPT-6"]
+      framework: "OpenAI ChatGPT and Codex"
+      tool_setup: >-
+        AI-assisted mathematical development, Lean code generation and repair,
+        including the local simulation proof, with Lean, Lake and Comparator.
+        Tactics include induction, simp, decide and omega.
+      prompting_notes: >-
+        The author directed the search for small tag systems, the formal proof
+        of Tag10 and preparation of a self-contained Palomar project.
+  notes: >-
+    The original project credits GPT 6.3 Astra. Codex assisted with this port,
+    the new machine interface and proofs, the statement and the verification
+    setup. The author is responsible for the mathematical claims.
+
+fidelity:
+  divergences: >-
+    The source uses a finite table of guarded transitions with parallel unit
+    updates. The proof uses a fresh history construction and may produce
+    different initial words from the earlier compiler. The ten productions,
+    decoder and required observations agree with the paper. Only the
+    counter-machine part of the universality argument is claimed.
+
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The table, decoder, hypotheses and output conditions were checked against
+    the paper in preparing the submission. No independent review is claimed.
+
+alignment:
+  namespace: Tag10
+  statements:
+    - source: "Section 1, alphabet of the displayed table"
+      lean: Tag10.alphabet_size
+      module: Tag10.Seed
+      status: proved
+      note: "The enumeration has length ten, has no repeats and covers all letters."
+    - source: "Section 8, simulation used in Theorem 1"
+      lean: Tag10.simulation
+      module: Solution
+      status: proved
+      note: "For each input and selected register, the result and silent divergence are both equivalences."
+
+acknowledgements: >-
+  Lancelot de Ferrière for the reversible simulation and clock ideas, the Lean
+  developers for the proof assistant, and the Palomar team for the public
+  submission format.

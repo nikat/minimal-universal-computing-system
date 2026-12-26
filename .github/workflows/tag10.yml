@@ -1,0 +1,28 @@
+name: Tag10 proof
+on:
+  push:
+    branches: [palomar-tag10]
+permissions:
+  contents: read
+jobs:
+  comparator:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          build: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+      - name: Check statements, axioms and all three kernels
+        run: python3 scripts/verify.py
+      - name: Build the full project including examples
+        run: lake build

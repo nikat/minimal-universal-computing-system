@@ -1,8 +1,0 @@
-OK: 32 cell and 12 tile cases
-OK: 32352 clock transitions, including erasure
-OK: 65812 minimal clock depths
-OK: 10 history-transform tests at gate level
-OK: 452 admissible schedules
-case initial period rows first reports value steps final peak
-id1 2027 64 39 93855 12 1 606416 e 15754
-inc 9169 256 199 11171102 12 1 13412579 e 59214
