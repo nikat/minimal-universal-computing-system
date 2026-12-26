@@ -10,7 +10,13 @@ Nikita Miropolskiy · [Hexagon preprint 2612.08563v1](https://hexagonmath.org/26
 
 How small can a fixed alphabet be if an ordinary 2-tag system must compute arbitrary partial functions, let a decoder read the answer from one word, and then halt by running out of pairs?
 
-Trevor Cappallo gave a [15-symbol construction](https://hexagonmath.org/2612.00127v2). This project gives an upper bound of **13 symbols** under the same output convention. The construction does not establish minimality. The [six-symbol system by Lancelot de Ferrière](https://github.com/wraitii/tag-systems) uses a different stopping criterion, exact repetition of a queue.
+Trevor Cappallo gave a [15-symbol construction](https://hexagonmath.org/2612.00127v2). The Tag13 preprint gives an upper bound of **13 symbols** under the same output convention. The construction does not establish minimality. The [six-symbol system by Lancelot de Ferrière](https://github.com/wraitii/tag-systems) uses a different stopping criterion, exact repetition of a queue.
+
+## Tag12 follow-up
+
+The [12-symbol construction](tag12/README.md) removes `v` by storing the clock mask across a pair of cells. It includes a [mathematical argument](tag12/proof.md), an [encoder and simulator](tag12/tag12.py) and [reproducible checks](tag12/verify.py). Run `python3 tag12/verify.py --short --literal id1 inc` from the repository root.
+
+The preprint and the end-to-end Lean theorems below cover **Tag13**. Tag12 is a separate research result with a different table and decoder thresholds.
 
 ## All thirteen rules
 
