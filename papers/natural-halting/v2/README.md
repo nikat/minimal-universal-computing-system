@@ -15,7 +15,7 @@ Section 8 links to [Lean revision 489a3de1283c](https://github.com/nikat/minimal
 - [Tag10.universal](https://github.com/nikat/minimal-universal-computing-system/blob/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag10/Machine.lean#L163) proves the simulation, including the unique report, subsequent halt and silent divergence.
 - [Tag10.evaluation](https://github.com/nikat/minimal-universal-computing-system/blob/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag10/Evaluation.lean#L45) transfers any graph realized by a fixed two-input machine.
 
-Sections 9–13 give mathematical proofs that ten letters are necessary for two restricted classes of three-sweep constructions. The unrestricted minimum remains open. The earlier [Tag10 research draft](../../tag10/README.md) is archived separately.
+Sections 9–13 give mathematical proofs that ten letters are necessary for two restricted classes of three-sweep constructions. The unrestricted minimum remains open.
 
 ## Reproduce
 

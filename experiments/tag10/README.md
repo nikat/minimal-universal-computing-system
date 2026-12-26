@@ -4,7 +4,7 @@
 
 Tag10 is a ten-symbol ordinary 2-tag evaluator. A step deletes the first two letters and appends the production of the first. The queue stops when fewer than two letters remain. The construction gives exactly one correct report from the current word on a terminating run, followed by a halt at a single `e`. On a divergent run the decoder must stay silent at every step.
 
-**Lean verification.** The [proof guide](../../lean/Tag10/README.md) covers the general reduction. Run `python3 lean/verify.py --smoke` from the repository root to replay the proofs and [compare](check_lean.py) the seven Lean inputs with the Python encoders and archived examples. The lower bound in the research draft is a separate mathematical result.
+**Lean verification.** The [proof guide](../../lean/Tag10/README.md) covers the general reduction. Run `python3 lean/verify.py --smoke` from the repository root to replay the proofs and [compare](check_lean.py) the seven Lean inputs with the Python encoders and archived examples. Sections 9–13 of the [paper (v2)](../../papers/natural-halting/v2/Tag10.pdf) give separate mathematical proofs of the two restricted lower bounds.
 
 ## The ten rules
 
@@ -71,4 +71,4 @@ Use `standard` for a deterministic register machine with fresh entry, terminal h
 
 The searches cover specified ways to merge letters, balanced conditional updates and a bounded clock template. The unrestricted minimum remains open. The [Tag12 baseline](baseline_tag12.txt) comes from the earlier [Tag12 experiments](../tag12/README.md).
 
-The construction builds on Lancelot de Ferrière's [UT6](https://github.com/wraitii/tag-systems) and the [Tag13 and Tag12 constructions](../../papers/natural-halting/README.md). OpenAI ChatGPT assisted with the manuscript, code and experiments.
+The construction builds on Lancelot de Ferrière's [UT6](https://github.com/wraitii/tag-systems) and the [Tag13](../../papers/natural-halting/v1/Tag13.pdf) and [Tag12](../tag12/proof.md) constructions. OpenAI ChatGPT assisted with the manuscript, code and experiments.

@@ -1,6 +1,6 @@
 # Tag10 · one report, then natural halting
 
-[Table](Cells.lean) · [Main theorem](Machine.lean) · [Evaluation](Evaluation.lean) · [Python examples](../../experiments/tag10/README.md) · [Earlier research draft](../../papers/tag10/README.md)
+[Table](Cells.lean) · [Main theorem](Machine.lean) · [Evaluation](Evaluation.lean) · [Python examples](../../experiments/tag10/README.md) · [Paper · v2](../../papers/natural-halting/v2/Tag10.pdf)
 
 A step of this ordinary 2-tag system removes two letters and appends the production of the first. A word of length zero or one has no successor. The ten productions and the decoder are fixed. Only the initial word depends on the source machine, its input and its designated output register.
 

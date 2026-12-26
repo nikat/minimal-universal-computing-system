@@ -44,7 +44,7 @@ The output is `build/main.pdf`. The [Tag13 examples](../../lean/README.md#exampl
 
 26 December 2026 · GitHub · [PDF](v2/Tag10.pdf) · [LaTeX](v2/main.tex) · [Proof revision 489a3de1283c](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag10)
 
-The ten-symbol construction gives exactly one correct report before natural halting. Sections 9–13 prove matching lower bounds for two restricted classes of constructions. The [earlier research draft](../tag10/README.md) predates the complete simulation proof.
+The ten-symbol construction gives exactly one correct report before natural halting. Sections 9–13 prove matching lower bounds for two restricted classes of constructions.
 
 The intermediate construction Tag12 stores each clock bit across two cells and omits the letter `v`. The [mathematical argument](../../experiments/tag12/proof.md) and [Lean proof](../../lean/Tag12/README.md) cover direct inputs and shorter packed inputs. The [Python checks](../../experiments/tag12/README.md#reproduce) compare the two formats.
 
