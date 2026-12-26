@@ -1,0 +1,12 @@
+name = "TagThirteen"
+version = "0.2.0"
+defaultTargets = ["Tag13.All"]
+
+[[lean_lib]]
+name = "SixSymbol"
+
+[[lean_lib]]
+name = "ReversibleCounter"
+
+[[lean_lib]]
+name = "Tag13"
