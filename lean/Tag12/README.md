@@ -1,6 +1,6 @@
 # Tag12 in Lean 4.19.0
 
-[The twelve rules](Basic.lean) · [Literal step](Trace.lean) · [Decoder](Read.lean) · [Main theorem](Machine.lean) · [First report](Evaluation.lean) · [Mathematical argument](../../tag12/proof.md)
+[The twelve rules](Basic.lean) · [Literal step](Trace.lean) · [Decoder](Read.lean) · [Main theorem](Machine.lean) · [First report](Evaluation.lean) · [Mathematical argument](../../experiments/tag12/proof.md)
 
 ## Result
 
@@ -47,7 +47,7 @@ To inspect Tag12 alone, run the following from the repository root.
 cd lean
 python3 verify.py --deps-only
 lake build Tag12.All
-python3 ../tag12/check_lean.py
+python3 ../experiments/tag12/check_lean.py
 ```
 
 [All.lean](All.lean) prints the statement and axiom dependencies. Both main
@@ -77,10 +77,10 @@ least one pair for the front and the two count separators. Preimages
 the cut while the last `t` keeps the decoder silent. The table and decoder
 are identical for both inputs.
 
-[Smoke12.lean](../Smoke12.lean) emits the four [example words](../../tag12/README.md#reproduce).
+[Smoke12.lean](../Smoke12.lean) emits the four [example words](../../experiments/tag12/README.md#reproduce).
 Identity uses the full standard-machine encoder. Increment uses the reversible
 entry point directly, with reversibility proved in [Examples.lean](Examples.lean).
-The [cross-check](../../tag12/check_lean.py) requires exact agreement with
+The [cross-check](../../experiments/tag12/check_lean.py) requires exact agreement with
 Python, then checks the report times, values and halt by literal simulation.
 The Lean theorem concerns the Lean encoder. Python is independently tested.
 

@@ -12,3 +12,6 @@ __pycache__/
 *.out
 *.log
 *.synctex.gz
+
+# Local manuscript builds
+papers/*/v*/build/

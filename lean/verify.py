@@ -47,7 +47,7 @@ def main():
         command("lake", "env", "lean", "--run", "Replay.lean")
         if args.smoke:
             command(sys.executable, "smoke.py")
-            command(sys.executable, "../tag12/check_lean.py")
+            command(sys.executable, "../experiments/tag12/check_lean.py")
 
 if __name__ == "__main__":
     main()

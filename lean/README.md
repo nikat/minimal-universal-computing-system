@@ -1,5 +1,7 @@
 # Ordinary 2-tag systems with natural halting
 
+[Publication history](../papers/natural-halting/README.md) · [Tag12 examples](../experiments/tag12/README.md#reproduce) · [Tag13 examples](#examples-and-limits)
+
 The package builds two developments in Lean 4.19.0. The [Tag12 proof guide](Tag12/README.md) covers the twelve productions, paired clocks, six-command guard, decoder, and both input formats. Its main theorems are [`Tag12.universal`](Tag12/Machine.lean) and [`Tag12.evaluation`](Tag12/Evaluation.lean).
 
 ## Tag13
@@ -30,7 +32,7 @@ python3 verify.py --deps-only
 lake build
 lake env lean --run Replay.lean
 python3 smoke.py
-python3 ../tag12/check_lean.py
+python3 ../experiments/tag12/check_lean.py
 ```
 
 `Replay.lean` passes declared safe constants from each project and dependency

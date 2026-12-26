@@ -4,7 +4,7 @@
 
 **Claim.** The fixed table in the [README](README.md#the-table) admits a computable encoder for standard deterministic counter machines and a fixed single-word decoder. If the source halts with output $r$, the decoder reports $r$ at least once, never reports a different value, and the queue halts at `e` strictly after its first report. If the source diverges, the queue runs forever without a report.
 
-The [Lean development](../lean/Tag12/README.md) formalizes this argument for both direct and short inputs. It uses the counter-machine reduction of [Tag13, Section 5](../paper/Tag13.pdf). The new parts are the clock identities, the paired memory update, the zero-bias schedule and the checks inside each physical sweep.
+The [Lean development](../../lean/Tag12/README.md) formalizes this argument for both direct and short inputs. It uses the counter-machine reduction of [Tag13, Section 5](../../papers/natural-halting/v1/Tag13.pdf). The new parts are the clock identities, the paired memory update, the zero-bias schedule and the checks inside each physical sweep.
 
 ## 1. Three sweeps
 
@@ -129,7 +129,7 @@ At a live boundary the cut removes at most one leading `D`. The clocks before $O
 
 ## 7. Source machines and optional shorter inputs
 
-The [Tag13 reduction](../paper/Tag13.pdf) gives the finite gate list used here. For a reversible machine one flag is zero at the current state, the others are one. An enabled edge sets its latch to zero. The second stage executes the selected data and state changes. The inverse predicates restore all latches by backward determinism. Predicates are implemented by temporary changes to state flags followed by their reversal. Entry equal to halt uses an empty list.
+The [Tag13 reduction](../../papers/natural-halting/v1/Tag13.pdf) gives the finite gate list used here. For a reversible machine one flag is zero at the current state, the others are one. An enabled edge sets its latch to zero. The second stage executes the selected data and state changes. The inverse predicates restore all latches by backward determinism. Predicates are implemented by temporary changes to state flags followed by their reversal. Entry equal to halt uses an empty list.
 
 For a standard deterministic machine the history transformation first records the edge index $i$ among $h$ edges by replacing history $H$ with $(h+1)H+h+1-i$ and returning the work register to zero. See Section 5 of the paper for termination of each transfer, reversibility, and preservation of the original computation. The code implements these two stages in `with_history` and `reversible`.
 
