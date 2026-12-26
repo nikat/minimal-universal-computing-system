@@ -2,7 +2,7 @@
 
 **A 13-symbol 2-tag system for universal function evaluation with natural halting**
 
-Nikita Miropolskiy
+Nikita Miropolskiy · [Hexagon preprint 2612.08563v1](https://hexagonmath.org/2612.08563v1) · 26 December 2026
 
 [Read the paper (PDF)](paper/Tag13.pdf) · [LaTeX source](paper/main.tex) · [Lean proof and instructions](lean/README.md) · [Main theorem](lean/Tag13/Machine.lean) · [First report](lean/Tag13/Evaluation.lean)
 
