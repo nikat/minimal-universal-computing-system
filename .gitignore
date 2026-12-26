@@ -1,0 +1,14 @@
+# Generated Lean files and verified upstream sources
+lean/.lake/
+lean/lake-manifest.json
+lean/SixSymbol.lean
+lean/ReversibleCounter.lean
+*.olean
+*.ilean
+__pycache__/
+
+# pdfLaTeX auxiliary files
+*.aux
+*.out
+*.log
+*.synctex.gz
