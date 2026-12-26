@@ -65,6 +65,6 @@ This produces `main.pdf`. The checked-in copy is named `Tag13.pdf`. The source c
 
 ## Credits and verification scope
 
-The clock method, conditional updates and reversible reduction build on [UT6](https://esolangs.org/wiki/UT6). The Lean project uses the unmodified sources [SixSymbol.lean and ReversibleCounter.lean](https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean). The 13-symbol proof develops the three sweeps, controlled erasure, single-word decoder and simulation through individual tag steps. OpenAI Codex developed the construction, manuscript, new Lean code and tests under the contributor's direction.
+The clock method, conditional updates and reversible reduction build on [UT6](https://esolangs.org/wiki/UT6). The Lean project uses the unmodified sources [SixSymbol.lean and ReversibleCounter.lean](https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean). The 13-symbol proof develops the three sweeps, controlled erasure, single-word decoder and simulation through individual tag steps. OpenAI ChatGPT developed the construction, manuscript, new Lean code and tests under the contributor's direction.
 
 [Verified version of the Lean project](https://github.com/nikat/minimal-universal-computing-system/tree/0808285742af381fbeb5801b26ba3aab377c4de7/lean)
