@@ -1,0 +1,21 @@
+Two-sweep identity on 9840 token words
+multiply 1 1 input 64 reports [(120, 1)] halt 246 final a
+multiply 3 7 input 352 reports [(960, 21)] halt 1470 final a
+multiply 5 8 input 2176 reports [(5280, 40)] halt 6302 final a
+multiply 8 13 input 16672 reports [(36448, 104)] halt 38494 final a
+128 literal products checked at every step
+return family 0 initial bits 7 terminal power 7
+literal 81 reports [(0, 55)] halt 340 final a
+return family 1 initial bits 11 terminal power 11
+literal 1806 reports [(2720, 1335)] halt 8180 final a
+return family 2 initial bits 24 terminal power 23
+return family 3 initial bits 24 terminal power 23
+return family 4 initial bits 79 terminal power 77
+return family 5 initial bits 241 terminal power 239
+return family 6 initial bits 241 terminal power 239
+return family 7 initial bits 242 terminal power 239
+Exact silent return in 50 literal steps
+permutation 2 reports [(128, 2)] halt 178 final a
+permutation 8 reports [(78, 2)] halt 128 final a
+permutation 24 reports [(78, 0)] halt 128 final a
+500 affine return cases
