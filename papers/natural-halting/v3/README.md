@@ -1,8 +1,8 @@
 # Eight symbols suffice for universal 2-tag evaluation with natural halting
 
-**Nikita Miropolskiy** · Version 3 · Draft for review · 27 December 2026
+**Nikita Miropolskiy** · Version 3 · 27 December 2026 · [aiXiv:2612.11085](https://aixiv.online/abs/2612.11085)
 
-[PDF](Tag8.pdf) · [LaTeX](main.tex) · [Proof guide](../../../lean/Tag8/README.md) · [Experiments](../../../experiments/tag8/README.md) · [По-русски](../../../experiments/tag8/README.ru.md) · [Version history](../README.md)
+[PDF](aixiv/paper/Tag8.pdf) · [LaTeX](aixiv/paper/main.tex) · [Proof guide](../../../lean/Tag8/README.md) · [Experiments](../../../experiments/tag8/README.md) · [По-русски](../../../experiments/tag8/README.ru.md) · [Version history](../README.md)
 
 One fixed eight-letter table evaluates every partial recursive function of finite arity, including arity zero. A function has **one finite input template**. After its arguments are substituted, the entire computation takes place in the queue. The decoder sees only the current word. It reports a defined value exactly once and the queue halts strictly later at the single letter `b`. On an undefined input every step exists and the decoder remains silent.
 
@@ -14,7 +14,7 @@ One fixed eight-letter table evaluates every partial recursive function of finit
 
 ## From the paper to Lean
 
-The PDF links to [revision `99aafd7be994`](https://github.com/nikat/minimal-universal-computing-system/tree/99aafd7be994f2a8ee858353477aa19409c0c947). The links below point to the same Lean sources in this checkout. The independent [evaluation statement](../../../Challenge.lean#L409) and [lower bound](../../../Challenge.lean#L443) use the same definitions as the solution.
+The published preprint links to [revision `4126eb5722fe`](https://github.com/nikat/minimal-universal-computing-system/tree/4126eb5722feb82735f2412656353b9eae8a3bb4). The [archived draft](Tag8.pdf) links to [revision `99aafd7be994`](https://github.com/nikat/minimal-universal-computing-system/tree/99aafd7be994f2a8ee858353477aa19409c0c947). Both revisions have the same Lean sources. The independent [evaluation statement](../../../Challenge.lean#L409) and [lower bound](../../../Challenge.lean#L443) use the same definitions as the solution.
 
 | Paper | What the proof checks |
 | --- | --- |
@@ -31,6 +31,12 @@ The PDF links to [revision `99aafd7be994`](https://github.com/nikat/minimal-univ
 
 The paper uses the standard characterisation of computably enumerable sets as partial recursive domains. The theory of acceptable numberings and the binary reachability result cited in section 19 are external to the formal proof.
 
+## Two reading notes
+
+**Section 11.** During the last destructive command, the third sweep skips the single trigger letter. [Each clock cell](../../../lean/Tag8/Erase.lean#L40) emits only erasing letters `e`. The surviving [output blocks](../../../lean/Tag8/Destroy.lean#L63) emit copies of the tile `W`, which contains no `D`. The old word at this sweep also has no `D`. The decoder requires a `D` in its marker, so it stays silent throughout this sweep.
+
+**Section 19.** [Cappallo's Theorem 1](https://hexagonmath.org/pdf/2612.00127v2#page=1) guarantees that the first report is correct and that any later reports agree. Tag8 guarantees exactly one report on each terminating encoded computation. Both systems halt by length.
+
 ## Reproduce
 
 Run these commands from the repository root with Lean 4.37.1, Python 3.10 or newer and a C++17 compiler.
@@ -45,7 +51,7 @@ The checks compare all seven initial words in Lean and Python and reproduce the 
 
 The [archived examples](../../../experiments/tag8/README.md#archived-schedules) retain their original 16-pair slots. Omit `--compact` to reproduce the archive check or use `python3 scripts/check_tag8.py --extended` for both long logs. The [research encoder](../../../experiments/tag8/tag8.py) uses 64 pairs per slot and the general proof uses 256. The specialised clocks of section 18 use the same table and decoder, with a different layout. See the [verification guide](../../../lean/README.md) for Comparator and the independent kernels.
 
-To rebuild the manuscript with pdfLaTeX, Latin Modern and TikZ, start at the repository root.
+The [aiXiv archive](aixiv/README.md#reproduce-the-published-pdf) gives the build commands for the published edition. To rebuild the [archived draft](main.tex) with pdfLaTeX, Latin Modern and TikZ, use the commands below.
 
 ```sh
 cd papers/natural-halting/v3

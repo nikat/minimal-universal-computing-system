@@ -1,0 +1,16 @@
+{
+  "title": "Eight symbols suffice for universal 2-tag evaluation with natural halting",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "We give a fixed eight-symbol 2-tag system that evaluates every partial recursive function of finite arity. Each function has one finite template for all its inputs. On a defined input, a decoder that sees only the current word reports the value exactly once. The queue then halts at a single letter. On an undefined input, the queue runs forever and the decoder stays silent. The construction stores two copies of each register. A delayed zero test on the second copy cancels the first test's effect on the alignment of a binary clock. We verify the simulation down to individual pair deletions in Lean 4. We also prove in Lean that the clock and data identities used here require at least eight symbols. The minimum for unrestricted 2-tag systems with natural halting remains open.",
+  "primary_category": "math.LO",
+  "msc_class": "68Q04, 68Q45",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/minimal-universal-computing-system",
+  "comments": "19 pages. Version 3 of the natural-halting construction. Upper bound for the smallest universal tag system problem (https://aixiv.online/problems/smallest-universal-tag-system) with deletion number two and halting by length. The eight-symbol lower bound applies only to the identities in Theorem 11.",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT (GPT 6.3 Astra), OpenAI Codex (GPT-6)",
+  "process_summary": "file:research-summary.md",
+  "verification_notes": "At Git revision 4126eb5722feb82735f2412656353b9eae8a3bb4 use Lean 4.37.1. Run `lake build` and `lake env leanchecker --verbose Tag8 Tag9 Tag10 Solution Examples`. The two main results are `Tag8.eight_symbols` and `Tag8.local_minimum` in `Solution.lean`. The six placeholders in the separate challenge statements do not occur in the dependencies of either proof. To reproduce Section 18, run `python3 scripts/check_tag8.py --compact --lean` and `python3 scripts/check_tag8.py --compact` with Python 3.10 or later and a C++17 compiler. To reproduce the letter-merging search, run `python3 experiments/tag9/search8.py`. De Mol's binary reachability theorem and the computability-theoretic interpretation of the domain reduction are external to the Lean development.",
+  "source": "paper/main.tex",
+  "pdf": "paper/Tag8.pdf"
+}

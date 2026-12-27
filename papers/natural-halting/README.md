@@ -10,20 +10,20 @@ An ordinary 2-tag system deletes the first two letters of its queue and appends 
 
 | Property | v1 · Tag13 | v2 · Tag10 | [v3 · Tag8](v3/README.md) |
 | --- | --- | --- | --- |
-| Manuscript | [Published preprint](https://hexagonmath.org/2612.08563v1) | [PDF](v2/Tag10.pdf) · [LaTeX](v2/main.tex) | [PDF](v3/Tag8.pdf) · [LaTeX](v3/main.tex) |
+| Manuscript | [Published preprint](https://hexagonmath.org/2612.08563v1) | [PDF](v2/Tag10.pdf) · [LaTeX](v2/main.tex) | [aiXiv:2612.11085](https://aixiv.online/abs/2612.11085) |
 | Production table | [13 letters](https://github.com/nikat/minimal-universal-computing-system/blob/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag13/Basic.lean) | [10 letters](../../lean/Tag10/Spec.lean) | [8 letters](../../lean/Tag8/Statement.lean#L20) |
 | Reports on a terminating run | All agree | Exactly one | Exactly one |
 | Clock | Multiple tracks | One periodic stream with shifted outputs | Delayed test of a second register copy |
 | Simulation | [Tag13.universal](https://github.com/nikat/minimal-universal-computing-system/blob/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag13/Machine.lean) | [Tag10.simulation](../../Solution.lean) | [Tag8.universal](../../lean/Tag8/Universal.lean#L26) |
 | First report | [Tag13.evaluation](https://github.com/nikat/minimal-universal-computing-system/blob/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag13/Evaluation.lean) | [Tag10.evaluation](https://github.com/nikat/minimal-universal-computing-system/blob/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag10/Evaluation.lean) | [Tag8.eight_symbols](../../Solution.lean#L65) |
 
-Trevor Cappallo gave a [15-symbol system](https://hexagonmath.org/2612.00127v2) under the same output convention. Lancelot de Ferrière's [six-symbol construction](https://github.com/wraitii/tag-systems) detects exact repetition of a queue. The alphabet sizes above are upper bounds for natural halting.
+Trevor Cappallo's [15-symbol system](https://hexagonmath.org/pdf/2612.00127v2#page=1) also halts by length. His Theorem 1 guarantees a correct first report and allows later reports of the same value. Versions 2 and 3 here guarantee exactly one report. Lancelot de Ferrière's [six-symbol construction](https://github.com/wraitii/tag-systems) uses a different stopping rule based on exact repetition of a queue.
 
 ## Version 3
 
 **Eight symbols suffice for universal 2-tag evaluation with natural halting**
 
-Draft for review · 27 December 2026 · [PDF](v3/Tag8.pdf) · [LaTeX](v3/main.tex) · [Proof and examples](v3/README.md) · [Lean sources at 99aafd7be994](https://github.com/nikat/minimal-universal-computing-system/tree/99aafd7be994f2a8ee858353477aa19409c0c947/lean)
+27 December 2026 · [aiXiv:2612.11085](https://aixiv.online/abs/2612.11085) · [PDF](v3/aixiv/paper/Tag8.pdf) · [LaTeX](v3/aixiv/paper/main.tex) · [Proof and examples](v3/README.md) · [Lean sources at 4126eb5722fe](https://github.com/nikat/minimal-universal-computing-system/tree/4126eb5722feb82735f2412656353b9eae8a3bb4/lean)
 
 Each register has two copies at distances `4u` and `u` from the end of the clock. Delaying the second test by `3u` commands cancels the two changes in alignment at the end. On a defined input the decoder reports once, strictly before the queue halts at `b`. Every word on a divergent run is silent.
 

@@ -1,67 +1,92 @@
 # Minimal Universal Computing Systems
 
-*Developed with GPT 6.3 Astra*
+This repository explores how small a universal **2-tag system** can be. A 2-tag system is a computer whose entire memory is a queue of symbols. Here you can run the machines, read the papers and check the proofs in Lean.
 
-Research by **Nikita Miropolskiy** on small universal machines.
+**Eight symbols suffice.** The smallest machine here, **Tag8**, can perform any computable calculation. Its rules stay fixed. The program and input both go into the starting queue. Size here means the number of distinct symbols, so a small machine can still need a very long queue.
 
-[Publications](papers/README.md) · [Lean proofs](lean/README.md) · [Experiments](experiments/tag8/README.md) · [По-русски](experiments/tag8/README.ru.md)
+[Paper on aiXiv](https://aixiv.online/abs/2612.11085) · [PDF](https://aixiv.online/pdf/2612.11085v1) · [Lean proof](lean/Tag8/README.md) · [Experiments](experiments/tag8/README.md) · [По-русски](experiments/tag8/README.ru.md)
 
-## Eight symbols suffice for universal 2-tag evaluation with natural halting
+## How a 2-tag system works
 
-**Version 3 · Draft for review · 27 December 2026** · [PDF](papers/natural-halting/v3/Tag8.pdf) · [LaTeX](papers/natural-halting/v3/main.tex) · [Paper and proof map](papers/natural-halting/v3/README.md) · [Version history](papers/natural-halting/README.md)
+Each step reads the first symbol, removes the first **two** symbols and appends the word given by the rule for the first symbol. The machine stops as soon as fewer than two symbols remain. This is **natural halting**.
 
-[`Tag8.eight_symbols`](Solution.lean#L65) proves that one fixed 2-tag table evaluates **every partial recursive function of finite arity**. Each function has one finite input template for all its arguments. Each step deletes the first pair of letters and appends the production of the first. A fixed decoder sees only the current word. It reports a defined value exactly once, then the queue halts at the single letter `b`. On an undefined input the run continues forever in silence.
+Here is the entire [Tag8 rule table](lean/Tag8/Statement.lean#L20). Uppercase and lowercase letters are distinct.
 
-The proof compiles all six schemes of partial recursion, including unbounded search. [Tag8.numbering](lean/Tag8/Consequences.lean#L16) gives one template for every program number and argument of a jointly partial recursive evaluator. [Tag8.halting_reduction](lean/Tag8/Consequences.lean#L78) reduces each partial recursive domain to ordinary halting by length.
+| Read | Append | Read | Append |
+| --- | --- | --- | --- |
+| `D` | `zydzz` | `a` | `b` |
+| `d` | `G` | `b` | `aeaeaeaeza` |
+| `G` | `DDDzDDyDezey` | `z` | `e` |
+| `y` | `z` | `e` | empty word |
 
-The [previous version](papers/natural-halting/v2/README.md) used ten letters. In version 3 each register has two copies. A delayed zero test on the second copy cancels the first test’s change in alignment at the end of the clock. [`Tag8.local_minimum`](Solution.lean#L78) proves **eight letters are necessary for these [clock and data identities](lean/Tag8/Local/Statement.lean#L25)**. The unrestricted minimum remains open.
+The word `aDeG` takes just two steps to reach a halt.
 
-| Construction | Manuscript or notes | Formal proof |
-| --- | --- | --- |
-| **Tag8** | [Version 3](papers/natural-halting/v3/README.md) · [PDF](papers/natural-halting/v3/Tag8.pdf) | [Lean 4.37.1](Solution.lean#L65) · [Proof guide](lean/Tag8/README.md) |
-| **Tag9** | [Intermediate construction](experiments/tag9/README.md) | [Lean 4.37.1](Solution.lean#L47) · [Proof guide](lean/Tag9/README.md) |
-| **Tag10** | [Version 2](papers/natural-halting/v2/README.md) | [Lean 4.37.1](Solution.lean#L19) · [Proof guide](lean/Tag10/README.md) |
-| Tag12 | [Intermediate construction](experiments/tag12/proof.md) | [Lean 4.19.0](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag12) |
-| Tag13 | [Version 1](papers/natural-halting/v1/Tag13.pdf) · [Hexagon 2612.08563v1](https://hexagonmath.org/2612.08563v1) | [Lean 4.19.0](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag13) |
-
-## Verify Tag8, Tag9 and Tag10
-
-[Statement](Challenge.lean) · [Solution](Solution.lean) · [Examples](lean/Examples.lean) · [Comparator](comparator.json) · [Palomar metadata](formalization.yaml)
-
-Comparator checks the eight- and nine-letter universality theorems, the [restricted eight-letter lower bound](Solution.lean#L78) and the ten-letter alphabet, encoder and simulation of every standard deterministic counter machine. All three proofs account for every individual pair deletion.
-
-Install [elan](https://lean-lang.org/install/) and run the following at the repository root. The project uses only Lean 4.37.1 and its standard library.
-
-```sh
-lake build
-python3 scripts/check_tag8.py --compact --lean
-python3 scripts/check_tag9_seeds.py
+```text
+aDeG  →  eGb  →  b
 ```
 
-The six expected `sorry` warnings mark the declarations in the independent Challenge. The solution supplies the Tag10 encoder and all five proofs. The Tag8 check compares [seven compact words](experiments/tag8/README.md#compact-clocks) with Python. The [Lean kernel verifies](lean/Examples/Tag8.lean) that `one` reports 1 at step 6,529 and halts at step 10,014. The same [16-cell clock](lean/Examples/Compact.lean) gives an exact silent cycle on `loop`. The Tag9 check compares nine queues generated by Lean with the [archived words](experiments/tag9/examples) and replays two runs. Use `python3 scripts/check_tag9_seeds.py --extended` for all seven complete Tag9 traces.
+The first step removes `aD` and appends `b`. The second removes `eG` and appends nothing. Only `b` remains.
 
-To compare the declarations and replay the proofs with Lean, NanoDa and con-ron on Linux with bubblewrap, run
+## What the proof establishes
 
-```sh
-python3 scripts/check_comparator.py
-```
+[Tag8.eight_symbols](Solution.lean#L65) proves that Tag8 evaluates every partial recursive function of any finite number of arguments. Each function has a single template for building the starting queue. Filling in the arguments requires no execution of the program.
 
-The [verification guide](lean/README.md) explains the checks and how to reproduce the earlier Lean revision cited by version 2.
+A **decoder** reads the answer from the current queue. It cannot change the queue or decide when to stop.
 
-## Run the experiments
+- **If the function is defined on the input**, the decoder reports it exactly once. The machine later halts at the single letter `b`.
+- **If the function is undefined on the input**, the machine runs forever and the decoder stays silent.
 
-With Python 3.10 or newer and a C++17 compiler, replay six compact Tag8 halts and one complete cycle. The Tag9 and Tag10 examples below use Python alone.
+The proof checks every step, including those between simulated instructions. [Whether the queue halts](lean/Tag8/Consequences.lean#L78) is already enough to tell whether the simulated program terminates.
+
+### Could fewer symbols work?
+
+The [general question](https://aixiv.online/problems/smallest-universal-tag-system) remains open. For 2-tag systems with natural halting the minimum lies **between 3 and 8**. [De Mol's decidability theorem](https://doi.org/10.3233/FI-2010-257) rules out two symbols. Our [lower bound](Solution.lean#L78) shows that any solution with fewer than eight must change at least one of the [clock and data equations](lean/Tag8/Local/Statement.lean#L25) used by Tag8.
+
+## Run the examples
+
+From the repository root, with Python 3.10 or later and a C++17 compiler, run
 
 ```sh
 python3 scripts/check_tag8.py --compact
-python3 experiments/tag9/verify.py --literal one zero
-python3 experiments/tag10/verify.py --literal return1 plus
 ```
 
-The [archived runs](experiments/tag8/README.md#archived-schedules) remain reproducible. Use `python3 scripts/check_tag8.py` for the models and the original 23,614,571 steps of `one`, `--lean` for its Lean replay or `--extended` for the full logs. Both sets of examples use shorter schedules than the general proof. See also the [Tag9](experiments/tag9/README.md), [Tag10](experiments/tag10/README.md) and [Tag12](experiments/tag12/README.md) examples.
+This checks [seven examples](experiments/tag8/README.md#compact-clocks) against the same table. Six halt. One returns to its starting queue and repeats forever.
 
-## Credits and license
+| Example | Starting length | Decoder | Outcome |
+| --- | ---: | --- | --- |
+| `one` | 1,638 | Reports 1 at step 6,529 | Halts at step 10,014 |
+| `loop` | 42,438 | Always silent | Returns to the start at step 8,846,991 |
 
-The clock and reversible simulation build on [UT6](https://esolangs.org/wiki/UT6) and [Lancelot de Ferrière's work](https://github.com/wraitii/tag-systems). [Provenance](formalization.yaml) records the sources and AI assistance with the construction, manuscript, proofs and tests.
+## Check the proofs
 
-© 2026 Nikita Miropolskiy. The original papers, proofs, code, examples and documentation are licensed under [CC BY 4.0](LICENSE). The two [external Lean sources](lean/README.md#provenance) used by the historical verifier retain their own terms.
+Install [elan](https://lean-lang.org/install/) and run these commands from the repository root. The project uses [Lean 4.37.1](lean-toolchain) and its standard library.
+
+```sh
+lake build
+lake env leanchecker --verbose Tag8 Tag9 Tag10 Solution Examples
+python3 scripts/check_tag8.py --compact --lean
+```
+
+The build checks the proofs for Tag8, Tag9 and Tag10. The six `sorry` warnings come from the separate [challenge statements](Challenge.lean). The [solution](Solution.lean) supplies the missing encoder and all five proofs. The last command compares the seven starting queues generated by Python and Lean. The Lean kernel also checks the [complete run of `one`](lean/Examples/Tag8.lean#L34).
+
+The [verification guide](lean/README.md) covers [Comparator](comparator.json), independent proof checkers and earlier Lean versions.
+
+## How the alphabet shrank
+
+Each machine stores numbers in **registers** encoded by repeating blocks of symbols. A **clock** is a pattern in the queue that controls which registers change. The number in each machine's name gives its alphabet size.
+
+| Machine | What changed | Construction | Proof |
+| --- | --- | --- | --- |
+| Tag13 | First version with natural halting | [Paper v1](https://hexagonmath.org/2612.08563v1) | [Lean 4.19.0](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag13) |
+| Tag12 | Two clock cells share a bit | [Notes and examples](experiments/tag12/README.md) | [Lean 4.19.0](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag12) |
+| Tag10 | One clock and exactly one report | [Paper v2](papers/natural-halting/v2/README.md) · [Examples](experiments/tag10/README.md) | [Lean 4.37.1](lean/Tag10/README.md) |
+| Tag9 | Register updates take two passes through the queue | [Notes and examples](experiments/tag9/README.md) | [Lean 4.37.1](lean/Tag9/README.md) |
+| **Tag8** | Two copies of each register eliminate a delay symbol | [Paper v3](papers/natural-halting/v3/README.md) · [Examples](experiments/tag8/README.md) | [Lean 4.37.1](lean/Tag8/README.md) |
+
+In Tag8, testing a register for zero can shift which symbols the clock reads. Testing the second copy later cancels that shift at the end of the clock. Between the tests, the shift controls an update to another register. The [version history](papers/natural-halting/README.md) links each paper to its proof.
+
+## Author and license
+
+**Nikita Miropolskiy** directed the search. AI found the eight-symbol construction. The [research summary](https://aixiv.online/abs/2612.11085#process) and [formalization record](formalization.yaml) describe the roles of OpenAI ChatGPT (GPT 6.3 Astra) and Codex (GPT-6). The clock and reversible simulation build on [Lancelot de Ferrière's UT6](https://github.com/wraitii/tag-systems).
+
+© 2026 Nikita Miropolskiy. The original papers, proofs, code, examples and documentation are licensed under [CC BY 4.0](LICENSE). The [external Lean sources](lean/README.md#provenance) used by the historical verifier retain their own terms.
