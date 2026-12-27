@@ -28,6 +28,35 @@ CASES = {
 }
 
 
+def answer(h: int) -> int:
+    """Exponent of two in h + 2."""
+    return ((h + 2) & -(h + 2)).bit_length() - 1
+
+
+def returning_case(h: int) -> Case:
+    """Exact times proved in Examples.SevenTimes, without expanding the queue."""
+    if h < 0:
+        raise ValueError("The input h must be nonnegative")
+    factor = 16**h
+    return Case(0, h, 390 + 640*factor, 3056 + 3442*factor,
+                (962 + 944*factor, answer(h)))
+
+
+def show_times(h: int):
+    print(f"Template 0, h = {h} (exact formulas, no replay)")
+    # Keep very large results readable and avoid constructing an enormous power.
+    if h > 256:
+        print(f"Initial length  390 + 640 * 16^{h}")
+        print(f"Only report     {answer(h)} at step 962 + 944 * 16^{h}")
+        print(f"Halt on b       step 3056 + 3442 * 16^{h}")
+        return
+    case = returning_case(h)
+    time, value = case.report
+    print(f"Initial length  {case.length}")
+    print(f"Only report     {value} at step {time}")
+    print(f"Halt on b       step {case.steps}")
+
+
 def check_decoder():
     """Include rejected words that need not occur in the four runs."""
     signal = "zD" + "a"*160 + "D" + ("a"*10 + "D")*2
@@ -59,7 +88,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--lean", action="store_true", help="also run Lean after lake build")
     mode.add_argument("--word", choices=CASES, help="print just this initial word")
+    mode.add_argument("--times", type=int, metavar="H",
+                      help="compute the proved times for template 0 on input H")
     args = parser.parse_args()
+    if args.times is not None:
+        if args.times < 0:
+            parser.error("H must be nonnegative")
+        show_times(args.times)
+        return
     if args.word:
         c = CASES[args.word]
         print(word(c.n, c.h))
@@ -68,6 +104,8 @@ def main():
     check_decoder()
     words = []
     for name, c in CASES.items():
+        if c.n == 0 and returning_case(c.h) != c:
+            raise SystemExit(f"{name} disagrees with the exact formulas")
         start = word(c.n, c.h)
         if len(start) != c.length:
             raise SystemExit(f"{name} has the wrong length")

@@ -48,6 +48,22 @@ are ordinary integer powers.
 Choosing $n$ fixes a [template](../../lean/Tag7/Compact.lean). Only the
 block before cell 13 reads $h$. Even small indices grow expensive quickly.
 
+## When exactly is the answer visible?
+
+For template $n=0$, put $s=16^h$. The starting word has $390+640s$ letters.
+The only report occurs at step $962+944s$. It is the exponent of two in
+$h+2$. The word becomes the singleton `b` at step $3056+3442s$.
+
+For instance, `one` reports 1 at step 1,906. Step 1,907 and every later
+step are silent. At $h=126$ the answer is **7**, since $126+2=2^7$.
+The word then has over $10^{154}$ letters. The following command evaluates
+[the formulas proved in Lean](../../lean/Examples/SevenTimes.lean)
+without building the word or replaying the run.
+
+```sh
+python3 scripts/check_tag7.py --times 126
+```
+
 ## What Lean proves
 
 - [`Compact.returns`](../../lean/Examples/SevenFinish.lean) covers $n=0$

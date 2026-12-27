@@ -42,6 +42,10 @@ $F_q(w)$ with its own possible one-letter cut. If the last old letter needs
 a partner, an earlier production must supply it. [Sweep](Sweep.lean) proves
 this account in literal pair deletions. [Physical](Physical.lean) and
 [Safety](Safety.lean) also exclude accidental reports inside a sweep.
+The same [command lemma](Safety.lean#L97) applies for every choice of lanes,
+including commands that remove clock cells. Its conclusion covers every
+step strictly between command boundaries. The two boundary words are
+checked separately by the decoder argument.
 
 Three sweeps form one command. The first and second images of a clock cell
 have odd length. The [third image](Cells.lean) of $C$ with any eraser
@@ -112,3 +116,7 @@ every positive template index. [SevenFinish](../Examples/SevenFinish.lean)
 proves the unique report and natural halt for every input to template zero.
 [Replay](Replay.lean) verifies the executable queue against literal steps.
 The kernel also checks [all 6,498 steps of `one`](Compact.lean).
+[SevenTimes](../Examples/SevenTimes.lean) proves the initial length, the
+unique reporting time and the halting time for **every** input to template
+zero. In particular, input 126 reports 7. Run
+`python3 scripts/check_tag7.py --times 126` to evaluate the formulas.

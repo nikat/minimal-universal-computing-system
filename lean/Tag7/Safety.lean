@@ -37,14 +37,6 @@ theorem Contains.ready {w} (h : Contains w) (u p k : Bool) :
     unfold Early
     cases q <;> first | decide | (cases i <;> first | decide | (cases j <;> decide))
 
-theorem fromCell {u p k w j out} (tr : Triple u p k w p k j out)
-    (clean : Clean w) (start : ∃ r, w = C ++ r) :
-    Move quietWord (cut u w) (cut j out) := by
-  obtain ⟨r,rfl⟩ := start
-  have h : Contains (C++r) := ⟨[],r,rfl⟩
-  obtain ⟨_,h2,h3⟩ := h.ready u p k
-  exact physical tr clean h2 h3 (cell_start _ _)
-
 theorem few {w : Word} (h : (scan 0 w).length < 3) : quietWord w := by
   unfold quietWord decode
   split
@@ -99,12 +91,29 @@ theorem sparse {u : Bool} {w : Word} (clean : Clean w) (h : (scan 0 w).length < 
   rw [scan_off off]
   exact Nat.lt_of_le_of_lt (scan_back 0 l r) h
 
+/-- One rule for the interior of every three-sweep command, including
+the command that removes the last clock cell. The two boundary words
+are checked by the caller. No equality of the second and third lanes is assumed. -/
+theorem command {u p k w j out} (tr : Triple u p k w p k j out)
+    (clean : Clean w) (cell : Contains w)
+    (guard : (∃ r, w = C ++ r) ∨ (scan 0 w).length < 3) :
+    Move quietWord (cut u w) (cut j out) := by
+  obtain ⟨h1,h2,h3⟩ := cell.ready u p k
+  apply physical tr clean h2 h3
+  rcases guard with ⟨r,rfl⟩ | fewGroups
+  · exact cell_start u r
+  · exact (sweep (sparse clean fewGroups) h1).2
+
+theorem fromCell {u p k w j out} (tr : Triple u p k w p k j out)
+    (clean : Clean w) (start : ∃ r, w = C ++ r) :
+    Move quietWord (cut u w) (cut j out) := by
+  obtain ⟨r,eq⟩ := start
+  exact command tr clean ⟨[],r,eq⟩ (.inl ⟨r,eq⟩)
+
 theorem through {u p k w j out} (tr : Triple u p k w p k j out)
     (clean : Clean w) (cell : Contains w) (h : (scan 0 w).length < 3) :
-    Goes (cut u w) (cut j out) := by
-  obtain ⟨h1,h2,h3⟩ := cell.ready u p k
-  have a1 := sweep (sparse clean h) h1
-  exact ⟨a1.1,physical tr clean h2 h3 a1.2⟩
+    Goes (cut u w) (cut j out) :=
+  ⟨(sweep (sparse clean h) (cell.ready u p k).1).1, command tr clean cell (.inr h)⟩
 
 theorem Clean.cat {w v} (a1 : Clean w) (a2 : Clean v) : Clean (w ++ v) := by
   simp_all [Clean]
