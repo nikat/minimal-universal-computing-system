@@ -1,0 +1,36 @@
+Recovered NAND slots 1 ('DaCaD', 'DDCaa') ('CCaDa', 'aCCaD')
+NAND 0 0 length 23 report [(124, 1)] halt 138 a
+NAND 0 1 length 23 report [(114, 1)] halt 164 a
+NAND 1 0 length 23 report [(140, 1)] halt 170 a
+NAND 1 1 length 23 report [(86, 0)] halt 212 a
+Branch 0 0 length 32 report [(52, 1)] halt 116 a
+Branch 0 1 length 32 report [(52, 1)] halt 116 a
+Branch 1 0 length 13 report [(34, 1)] halt 98 a
+Branch 1 1 exact silent return after 34 steps
+Synchronized NAND 0 0 report [(70, 1)] halt 100 a
+Synchronized NAND 0 1 report [(70, 1)] halt 100 a
+Synchronized NAND 1 0 report [(44, 1)] halt 74 a
+Synchronized NAND 1 1 report [(44, 0)] halt 74 a
+396 parametric branch transitions checked
+Masked NAND 0 0 0 report [(206, 0)] halt 430 a
+Masked NAND 0 0 1 report [(70, 1)] halt 100 a
+Masked NAND 0 1 0 report [(206, 0)] halt 430 a
+Masked NAND 0 1 1 report [(70, 1)] halt 100 a
+Masked NAND 1 0 0 report [(178, 0)] halt 348 a
+Masked NAND 1 0 1 report [(44, 1)] halt 74 a
+Masked NAND 1 1 0 report [(178, 0)] halt 348 a
+Masked NAND 1 1 1 report [(44, 0)] halt 74 a
+Select DDCCD 0 0 report [(332, 0)] halt 672 a
+Select DDCCD 0 1 report [(332, 0)] halt 672 a
+Select DDCCD 1 0 report [(296, 0)] halt 422 a
+Select DDCCD 1 1 report [(296, 0)] halt 422 a
+Select aaCDaDa 0 0 report [(168, 1)] halt 258 a
+Select aaCDaDa 0 1 report [(168, 1)] halt 258 a
+Select aaCDaDa 1 0 report [(120, 1)] halt 246 a
+Select aaCDaDa 1 1 report [(120, 0)] halt 246 a
+Select aCaCDaDa 0 0 report [(174, 1)] halt 300 a
+Select aCaCDaDa 0 1 report [(174, 1)] halt 300 a
+Select aCaCDaDa 1 0 report [(254, 1)] halt 268 a
+Select aCaCDaDa 1 1 report [(254, 1)] halt 268 a
+Silent binary memories, lengths 1..9, both phases: 1022
+Two-pair returns through 11 tokens: ['aaaaaaaaDa'] tested 88572
