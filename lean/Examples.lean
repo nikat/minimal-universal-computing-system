@@ -1,6 +1,7 @@
 module
 
 import Solution
+import Examples.Tag7
 import Examples.Tag8
 import Examples.Tag9
 import Examples.Seeds
