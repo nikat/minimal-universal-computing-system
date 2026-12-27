@@ -22,14 +22,20 @@ Lake selects [Lean 4.37.1](../lean-toolchain) and builds the following modules w
 | [Solution](../Solution.lean) | End-to-end results for all four systems and axiom reports |
 | [Examples](Examples.lean) | [Tag7 short templates](Examples/Tag7.lean), [Tag8 minimization and arity zero](Examples/Tag8.lean), [Tag9 addition and unbounded search](Examples/Tag9.lean) alongside Tag10 immediate halting, increment and an infinite loop |
 
-For Tag7 alone, run `lake build Tag7 Examples.Tag7`. After building, run
+For Tag7 and the [version 4 paper](../papers/natural-halting/v4/README.md), run `lake build Tag7 Examples.Tag7 Examples.SevenTimes Examples.SevenChecks`. After building, run
 
 ```sh
 lake env leanchecker --verbose --fresh Tag7
+lake env leanchecker --verbose --fresh Examples.SevenTimes
+lake env leanchecker --verbose --fresh Examples.SevenChecks
 python3 scripts/check_tag7.py --lean
 ```
 
-The first command replays Tag7 from scratch. The second compares all
+The three kernel replays cover the general theorem, [exact reporting
+and halting times](Examples/SevenTimes.lean) and the [supplementary
+table](Examples/SevenChecks.lean). The archived paper revision contains
+the first two modules. The [supplement](../papers/natural-halting/v4/Checkpoints.pdf)
+adds the third. The Python command compares all
 seven productions, builds [four queues](../experiments/tag7/README.md)
 and checks their complete runs in Lean and Python. The kernel also checks
 [the literal run of `one`](Tag7/Compact.lean) and proves the two outcomes

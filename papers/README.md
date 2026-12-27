@@ -4,7 +4,7 @@ Each work has a page linking its manuscript versions to the corresponding proofs
 
 | Work | First version | Latest preprint |
 | --- | --- | --- |
-| [Universal function evaluation with natural halting](natural-halting/README.md) | [v1 · 13 symbols](natural-halting/v1/Tag13.pdf) · [Hexagon](https://hexagonmath.org/2612.08563v1) | [v3 · 8 symbols](natural-halting/v3/README.md) · [aiXiv:2612.11085](https://aixiv.online/abs/2612.11085) · [PDF](natural-halting/v3/aixiv/paper/Tag8.pdf) · [LaTeX](natural-halting/v3/aixiv/paper/main.tex) |
+| [Universal function evaluation with natural halting](natural-halting/README.md) | [v1 · 13 symbols](natural-halting/v1/Tag13.pdf) · [Hexagon](https://hexagonmath.org/2612.08563v1) | [v4 · 7 symbols](natural-halting/v4/README.md) · [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) · [Hexagon](https://hexagonmath.org/abs/2612.08563) · [PDF](natural-halting/v4/Tag7.pdf) · [LaTeX](natural-halting/v4/main.tex) · [Supplement](natural-halting/v4/Checkpoints.pdf) |
 
 ## Repository conventions
 

@@ -6,7 +6,7 @@ This repository explores how small a universal **2-tag system** can be. A 2-tag 
 
 [Tag7 theorem](lean/Tag7.lean#L27) · [Proof guide](lean/Tag7/README.md) · [Run Tag7](experiments/tag7/README.md) · [По-русски](experiments/tag7/README.ru.md)
 
-The [paper on aiXiv](https://aixiv.online/abs/2612.11085) and its [PDF](https://aixiv.online/pdf/2612.11085v1) describe **Tag8**, the preceding eight-symbol construction.
+[Seven symbols suffice for universal 2-tag evaluation with natural halting](papers/natural-halting/v4/README.md) · [PDF](papers/natural-halting/v4/Tag7.pdf) · [One-page supplement](papers/natural-halting/v4/Checkpoints.pdf) · [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) · [Hexagon version history](https://hexagonmath.org/abs/2612.08563)
 
 ## How a 2-tag system works
 
@@ -43,6 +43,8 @@ A **decoder** reads the answer from the current queue. It cannot change the queu
 
 The proof checks every step, including those between simulated instructions. [Whether the queue halts](lean/Tag7/Consequences.lean#L79) is already enough to tell whether the simulated program terminates.
 
+Exactly once refers to **time**. In the 13-symbol example the decoder reports the same value, 1, at 30 distinct steps. [Section 2](https://aixiv.online/pdf/2612.11085v2#page=2) explains why agreement permits this and why Tag7 rules it out. [One lemma](lean/Tag7/Safety.lean#L97) excludes extra reports inside every three-sweep command, including erasure.
+
 ### Could fewer symbols work?
 
 The [general question](https://aixiv.online/problems/smallest-universal-tag-system) remains open. For 2-tag systems with natural halting the minimum lies **between 3 and 7**. [De Mol’s decidability theorem](https://doi.org/10.3233/FI-2010-257) rules out two symbols.
@@ -65,6 +67,8 @@ The four [short examples](experiments/tag7/README.md) share the table above. The
 | `zero` | 10,630 | Reports 0 at step 16,066 | Halts at step 58,128 |
 | `two` | 164,230 | Reports 2 at step 242,626 | Halts at step 884,208 |
 | `loop` | 2,380 | Always silent | Returns to the start at step 168,317 |
+
+For an example that **reports 7**, run `python3 scripts/check_tag7.py --times 126`. The input has more than $10^{154}$ letters. The command uses the [formulas proved in Lean](lean/Examples/SevenTimes.lean#L195) to compute the times without writing out the queue. The [supplement](papers/natural-halting/v4/Checkpoints.pdf) shows why only one command boundary reports.
 
 ## Check the proofs
 
@@ -93,12 +97,12 @@ Each machine stores numbers in **registers** encoded by repeating blocks of symb
 | Tag10 | One clock and exactly one report | [Paper v2](papers/natural-halting/v2/README.md) · [Examples](experiments/tag10/README.md) | [Lean 4.37.1](lean/Tag10/README.md) |
 | Tag9 | Register updates take two passes through the queue | [Notes and examples](experiments/tag9/README.md) | [Lean 4.37.1](lean/Tag9/README.md) |
 | Tag8 | Two copies of each register eliminate a delay symbol | [Paper v3](papers/natural-halting/v3/README.md) · [Examples](experiments/tag8/README.md) | [Lean 4.37.1](lean/Tag8/README.md) |
-| **Tag7** | Two timed tests of a single copy and a shared helper | [Notes and examples](experiments/tag7/README.md) | [Lean 4.37.1](lean/Tag7/README.md) |
+| **Tag7** | Two timed tests of a single copy and a shared helper | [Paper v4](papers/natural-halting/v4/README.md) · [Examples](experiments/tag7/README.md) | [Lean 4.37.1](lean/Tag7/README.md) |
 
 Tag8 tests two copies of a register to cancel a shift in the clock. Tag7 tests one register at two different times and uses a shared helper to pass the result to other registers. The [proof guide](lean/Tag7/README.md) explains the new clock. The [version history](papers/natural-halting/README.md) links each published manuscript to its proof.
 
 ## Author and license
 
-**Nikita Miropolskiy** directed the search in which AI found the eight- and seven-symbol constructions. See the [Tag8 research summary](https://aixiv.online/abs/2612.11085#process) and [formalization record](formalization.yaml) for the roles of OpenAI ChatGPT (GPT 6.3 Astra) and Codex (GPT-6). The clock and reversible simulation build on [Lancelot de Ferrière's UT6](https://github.com/wraitii/tag-systems).
+**Nikita Miropolskiy** directed the search in which AI found the eight- and seven-symbol constructions. See the [research summary](papers/natural-halting/v4/research-summary.md) and [formalization record](formalization.yaml) for the roles of OpenAI ChatGPT (GPT 6.3 Astra) and Codex (GPT-6). The clock and reversible simulation build on [Lancelot de Ferrière's UT6](https://github.com/wraitii/tag-systems).
 
 © 2026 Nikita Miropolskiy. The original papers, proofs, code, examples and documentation are licensed under [CC BY 4.0](LICENSE). The [external Lean sources](lean/README.md#provenance) used by the historical verifier retain their own terms.

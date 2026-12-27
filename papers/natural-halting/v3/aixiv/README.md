@@ -1,6 +1,6 @@
 # Eight symbols suffice for universal 2-tag evaluation with natural halting
 
-**Nikita Miropolskiy** · 27 December 2026 · [aiXiv:2612.11085v1](https://aixiv.online/abs/2612.11085) · [PDF](paper/Tag8.pdf) · [LaTeX](paper/main.tex) · [Proof guide](../README.md)
+**Nikita Miropolskiy** · 27 December 2026 · [aiXiv:2612.11085v1](https://aixiv.online/pdf/2612.11085v1) · [PDF](paper/Tag8.pdf) · [LaTeX](paper/main.tex) · [Proof guide](../README.md)
 
 This is the first aiXiv deposit of [version 3](../../README.md#version-3). It gives an upper bound of eight for the [smallest universal tag system problem](https://aixiv.online/problems/smallest-universal-tag-system) with deletion number two and natural halting. The lower bound in Theorem 11 applies to the particular clock and data equations used in this construction.
 

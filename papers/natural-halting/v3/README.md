@@ -1,6 +1,6 @@
 # Eight symbols suffice for universal 2-tag evaluation with natural halting
 
-**Nikita Miropolskiy** · Version 3 · 27 December 2026 · [aiXiv:2612.11085](https://aixiv.online/abs/2612.11085)
+**Nikita Miropolskiy** · Version 3 · 27 December 2026 · [aiXiv:2612.11085v1](https://aixiv.online/pdf/2612.11085v1)
 
 [PDF](aixiv/paper/Tag8.pdf) · [LaTeX](aixiv/paper/main.tex) · [Proof guide](../../../lean/Tag8/README.md) · [Experiments](../../../experiments/tag8/README.md) · [По-русски](../../../experiments/tag8/README.ru.md) · [Version history](../README.md)
 

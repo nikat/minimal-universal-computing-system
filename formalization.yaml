@@ -25,14 +25,24 @@ classification:
   msc2020: ["68Q04", "68Q45"]
 
 sources:
+  - title: "Seven symbols suffice for universal 2-tag evaluation with natural halting"
+    type: paper
+    authors: ["Nikita Miropolskiy"]
+    id: "https://aixiv.online/pdf/2612.11085v2"
+    location: "Version 4, Theorem 1, Lemma 2, Proposition 3, Lemma 7 and Corollaries 9–10"
+    relationship: formalizes
+    note: >-
+      The paper pins 1eb0ce66c696d3f5f51b13a72a957394ff1ceb58.
+      The separate table in papers/natural-halting/v4/Checkpoints.pdf
+      is proved at 0d33f7d8b0a603f932b3a4ff88e70301bbe3ebf5.
   - title: "Eight symbols suffice for universal 2-tag evaluation with natural halting"
     type: paper
     authors: ["Nikita Miropolskiy"]
-    id: "https://github.com/nikat/minimal-universal-computing-system/blob/157fde75e54bd8d83a4aa394de6a1fa44d32b433/papers/natural-halting/v3/Tag8.pdf"
+    id: "https://aixiv.online/pdf/2612.11085v1"
     location: "Version 3, Theorem 1 in sections 1–15 and Theorem 11 in sections 16–17"
     relationship: formalizes
     note: >-
-      Draft for review. The manuscript gives the general construction and
+      The manuscript gives the general construction and
       the lower bound. Section 18 also gives compact initial words, with
       exact literal reporting and halting times for the smallest example
       certified by the Lean kernel.
@@ -95,6 +105,8 @@ status:
     projections, composition, primitive recursion and unbounded minimization.
     The binary specialization requires only that joint evaluation be partial
     recursive. The proof includes a reduction of every such domain to halting.
+    For the separate 20-cell Tag7 family, Lean proves the two outcomes for
+    all inputs and the exact reporting and halting times for template zero.
     Tag8 also attains and proves a minimum of eight letters given an
     erasing rule, eight clock equations and four data equations with a
     nonempty data word. The unrestricted alphabet minimum remains open.
@@ -165,16 +177,19 @@ automation:
     verification checks. Codex used finite searches for short clocks
     and verified the resulting templates and their branches in Lean.
     Codex found the seven-symbol construction, developed the clock,
-    compiler and proof, and prepared its compact examples and documentation.
+    compiler and proof, and prepared its compact examples, version 4
+    manuscript and supplementary table.
 
 fidelity:
   divergences: >-
-    Tag7 is a subsequent construction documented in lean/Tag7/README.md.
-    The version 3 manuscript covers Tag8. The Tag7 proof reuses the
+    Version 4 covers Tag7. The Tag7 proof reuses the
     partial recursive functions, counter machines and reversible simulation
     from Tag9, and difference lemmas from Tag8. It uses its own table,
     clock, input templates and decoder. Its short examples use a separate
-    twenty-cell clock with the same rules and decoder.
+    twenty-cell clock with the same rules and decoder. The binary
+    decidability result used in section 17 is external to Lean. The
+    supplementary proof adds command boundaries to the published timing
+    formulas without changing the underlying construction.
     Version 3 and the Tag8 proof use 256 pairs per slot. The original
     Python model uses 64 and the small archived runs use 16. These share
     the table and decoder. The proof of Theorem 11 covers the specified
@@ -198,7 +213,8 @@ review:
     Lean and Python agreed on all seven Tag7 productions and the four
     compact runs. The Lean kernel checked the report at step 1906 and
     halt at step 6498 of "one". The two branches of the compact family
-    have proofs for unbounded inputs.
+    have proofs for unbounded inputs. Kernel replay checked the timing
+    formulas, the example returning 7 and all twelve command starts.
     Lean and Python generated the same seven compact Tag8 words. C++
     and Python agreed on six terminating runs and the exact silent
     return of "loop". The kernel checked the literal trace of "one"
@@ -209,37 +225,78 @@ review:
 alignment:
   namespace: Tag7
   statements:
-    - source: "Tag7 proof guide, statement"
+    - source: "Version 4, Theorem 1, sections 1 and 16"
       lean: Tag7.seven_symbols
       module: Tag7
       status: proved
       note: "Seven distinct letters exhaust the alphabet. A single finite template per graph works on all inputs of any finite arity."
-    - source: "Tag7 proof guide, compiler and simulation"
+    - source: "Version 4, section 14, Lemma 7"
       lean: Tag7.universal
       module: Tag7.Universal
       status: proved
       note: "The two equivalences hold for every standard counter machine and initial register file."
-    - source: "Tag7 proof guide, halting by length"
+    - source: "Version 4, section 16, Corollary 9"
+      lean: Tag7.numbering
+      module: Tag7.Consequences
+      status: proved
+    - source: "Version 4, section 16, Corollary 10"
       lean: Tag7.halting_reduction
       module: Tag7.Consequences
       status: proved
       note: "The reduction of each partial recursive domain to halting uses no observation of the answer."
-    - source: "Tag7 proof guide, comparison with the Tag8 lower bound"
+    - source: "Version 4, section 17, comparison with the Tag8 lower bound"
       lean: Tag7.different_clock
       module: Examples.Tag7
       status: proved
       note: "Three even selections give a different clock word from the one required by the Tag8 identities."
-    - source: "Tag7 compact examples, literal run of one"
+    - source: "Version 4, section 2, a single reporting time"
+      lean: Tag7.FirstReport.at_time
+      module: Examples.SevenTimes
+      status: proved
+    - source: "Version 4, section 3, literal run of one"
       lean: Tag7.Compact.one
       module: Tag7.Compact
       status: proved
-    - source: "Tag7 compact examples, template zero"
+    - source: "Version 4, section 5, Lemma 2"
+      lean: Tag7.command
+      module: Tag7.Safety
+      status: proved
+      note: "The same argument covers every step strictly between the endpoints of a three-sweep command, including erasure."
+    - source: "Version 4, section 6, Proposition 3, template zero"
       lean: Tag7.Compact.returns
       module: Examples.SevenFinish
       status: proved
-    - source: "Tag7 compact examples, positive template index"
+    - source: "Version 4, section 6, Proposition 3, input length"
+      lean: Tag7.Compact.input_size
+      module: Examples.SevenTimes
+      status: proved
+    - source: "Version 4, section 6, Proposition 3, unique reporting time and value"
+      lean: Tag7.Compact.report_time
+      module: Examples.SevenTimes
+      status: proved
+    - source: "Version 4, section 6, Proposition 3, halt at the singleton b"
+      lean: Tag7.Compact.halt_time
+      module: Examples.SevenTimes
+      status: proved
+    - source: "Version 4, section 6, answer 7"
+      lean: Tag7.Compact.seven
+      module: Examples.SevenTimes
+      status: proved
+    - source: "Version 4, section 6, Proposition 3, positive template index"
       lean: Tag7.Compact.diverges
       module: Examples.SevenFrames
+      status: proved
+    - source: "Version 4 supplement, decoder tests at all twelve command starts"
+      lean: Tag7.Compact.Checkpoints.exact_row
+      module: Examples.SevenChecks
+      status: proved
+    - source: "Version 4 supplement, minimum middle exponent through sweep 36"
+      lean: Tag7.Compact.Checkpoints.low_points
+      module: Examples.SevenChecks
+      status: proved
+    - source: "Version 4 supplement, data at sweep 36"
+      lean: Tag7.Compact.Checkpoints.data_only
+      module: Examples.SevenChecks
       status: proved
     - source: "Version 3, Theorem 1 and sections 1–15"
       lean: Tag8.eight_symbols

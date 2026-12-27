@@ -1,6 +1,6 @@
 # A universal 2-tag system on seven symbols
 
-[Theorem](../Tag7.lean#L27) · [Rules and decoder](Statement.lean) · [Examples](../../experiments/tag7/README.md) · [Verification](../README.md)
+[Paper v4](../../papers/natural-halting/v4/README.md) · [Theorem](../Tag7.lean#L27) · [Rules and decoder](Statement.lean) · [Examples](../../experiments/tag7/README.md) · [Verification](../README.md)
 
 [**`Tag7.seven_symbols`**](../Tag7.lean#L27) gives one seven-letter table and
 one decoder for every [partial recursive graph](../Tag9/Statement.lean)
@@ -120,3 +120,9 @@ The kernel also checks [all 6,498 steps of `one`](Compact.lean).
 unique reporting time and the halting time for **every** input to template
 zero. In particular, input 126 reports 7. Run
 `python3 scripts/check_tag7.py --times 126` to evaluate the formulas.
+
+The [supplement](../../papers/natural-halting/v4/Checkpoints.pdf) gives the
+first two letters and all positive closed counts at each command boundary.
+[SevenChecks](../Examples/SevenChecks.lean#L125) connects each row to the
+actual queue for every input. The prefix `zD` occurs at two of these
+boundaries. Only the first has enough counts for a report.
