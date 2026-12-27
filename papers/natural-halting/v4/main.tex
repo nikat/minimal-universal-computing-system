@@ -1,0 +1,918 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,tikz}
+\usepackage[a4paper,top=24mm,bottom=24mm,left=25mm,right=25mm,headheight=16pt,headsep=14pt]{geometry}
+\usepackage{hyperref}
+\DisableLigatures{encoding=T1,family=lmtt}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\repo}{https://github.com/nikat/minimal-universal-computing-system}
+\newcommand{\rev}{1eb0ce66c696d3f5f51b13a72a957394ff1ceb58}
+\newcommand{\blob}[2]{\href{\repo/blob/\rev/#1}{#2}}
+\newcommand{\src}[3]{\blob{lean/#1.lean\#L#2}{\texttt{#3}}}
+\newcommand{\sep}{\hspace{.7em}\textcolor{ink!55}{$\cdot$}\hspace{.7em}}
+\newcommand{\formal}[1]{\par\medskip\noindent{\small\sffamily\textcolor{accent}{Lean}\quad #1\par}}
+\title{Seven symbols suffice for universal 2-tag evaluation with natural halting}
+\author{Nikita Miropolskiy}
+\date{27 December 2026}
+\definecolor{ink}{HTML}{103F57}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{warm}{HTML}{9F401B}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,
+ pdfauthor={Nikita Miropolskiy},
+ pdftitle={Seven symbols suffice for universal 2-tag evaluation with natural halting},
+ pdfsubject={Version 4. One report at a unique time for every defined value},
+ pdfkeywords={tag systems, natural halting, partial recursion, universality, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{ink}\small\sffamily SEVEN-SYMBOL 2-TAG EVALUATION}
+\fancyhead[R]{\color{ink}\small\sffamily Nikita Miropolskiy}
+\fancyfoot[L]{\color{ink}\small\sffamily Single-word output and natural halting \quad$\cdot$\quad Version 4}
+\fancyfoot[R]{\color{ink}\sffamily\thepage}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\parindent}{1.18em}
+\setlength{\emergencystretch}{1em}
+\setlength{\parskip}{2.4pt}
+\linespread{1.045}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\smallskip\noindent{\bfseries\color{accent}#1}\quad}
+\newcommand{\ww}[1]{\mathtt{#1}}
+\newcommand{\ee}{\ww{e}}
+\newcommand{\zz}{\ww{z}}
+\newcommand{\bb}{\ww{b}}
+\newcommand{\dd}{\ww{D}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\obs}{\operatorname{obs}}
+\newcommand{\scan}{\operatorname{scan}}
+\newcommand{\low}{\operatorname{low}}
+\newcommand{\cset}{\mathcal R}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\vv}{\nu_2}
+\newcommand{\B}{\mathcal B}
+\newcommand{\sg}{\sigma}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\bit}[1]{[\,#1\,]}
+\newcommand{\oldpaper}{https://aixiv.online/pdf/2612.11085v1}
+
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+{\LARGE\bfseries\color{ink} Seven symbols suffice for universal 2-tag\\[4pt]evaluation with natural halting\par}
+\vspace{7pt}
+{\large Nikita Miropolskiy\par}
+\vspace{4pt}
+{\small\sffamily Version 4 \quad Preprint \quad 27 December 2026}
+\end{center}
+\begin{abstract}
+We construct a fixed seven-symbol 2-tag system that evaluates every partial recursive function of finite arity. Each function has one finite input template. A decoder sees only the current queue. On a defined input it reports the value at exactly one step, and the queue later halts at a single letter. On an undefined input the queue runs forever in silence. Two timed tests of one register block and a shared auxiliary register replace the duplicated data of the eight-symbol construction. A single argument excludes false reports inside every clock command, including during erasure. We prove the result in Lean 4 down to individual pair deletions. For a separate 20-cell example we give exact reporting and halting times for every input in the returning family and prove silent repetition in the other family. The unrestricted minimum under natural halting remains open.
+\end{abstract}
+\noindent{\small\emph{2020 Mathematics Subject Classification.} Primary 68Q04. Secondary 68Q45.}
+
+\sect{The entire machine}\label{sec:main}
+The queue is a finite word. One step deletes the first two letters $x,y$ and appends a word determined by $x$, sending $xyw$ to $wP(x)$.
+A word of length zero or one has no successor. This is \emph{natural halting}.
+Here are all seven productions. Case matters and $\varepsilon$ is the empty word.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Clock & Data & Erasure\\ \midrule
+$\dd\mapsto\ww{dzz}$ & $\ww{a}\mapsto\bb$ & $\zz\mapsto\ee$\\
+$\ww{d}\mapsto\ww{zG}$ & $\bb\mapsto\ww{eaeaeaeaaz}$ & $\ee\mapsto\varepsilon$\\
+$\ww{G}\mapsto\ww{zzDDDDzzDDDeDe}$ &&\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, $\ww{aDeG}\to\ww{eGb}\to\bb$ deletes $\ww{aD}$ and then $\ww{eG}$.
+The queue halts. Reading a numerical answer requires a suitable initial word.
+
+Call $C=P(\ww{G})$ the clock word and $W=P(\bb)$ the data tile. A \emph{template} is a finite list of literal words and blocks $W^{2^{r+4x_i}}$ with fixed $r\in\N$ and argument index $i$. Concatenate the pieces and, if a fixed bit so directs, drop the first letter if present. Write $E_u(x)$ for this substitution into template $u$.
+
+\begin{theorem}\label{main}
+For every partial recursive function $F\colon\N^n\rightharpoonup\N$, including $n=0$, there is one template $u$ for all $x$. With the table above and the fixed decoder of Section~\ref{sec:answer}, the run from $E_u(x)$ has the following behaviour.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item If $F(x)=v$, the decoder reports $v$ exactly once and is silent at all other times. Strictly later the queue halts at the singleton $\bb$.
+\item If $F(x)$ is undefined, every step exists and the decoder is always silent.
+\end{itemize}
+\end{theorem}
+\formal{\src{Tag7}{27}{seven\_symbols} \sep \src{Tag7/Statement}{20}{prod} \sep \src{Tag7/Statement}{59}{Template.render} \sep \src{Tag7/Statement}{105}{FirstReport} \sep \src{Tag7/Statement}{112}{Diverges}}
+
+\newpage
+\sect{One value and one reporting time}\label{sec:answer}
+Let $w_t$ be the word after $t$ pair deletions, starting with $w_0$.
+An observation is the value $\obs(w_t)\in\N\cup\{\bot\}$ of a total function of this word alone.
+Here $\bot$ denotes silence. The observer has no clock or memory of previous observations.
+It cannot stop the run. We include the initial and final words.
+
+\lead{The decoder.} Reject a word unless it begins with $\ww{zD}$ and contains neither $\ww{d}$ nor $\ww{G}$. Scan the whole word from left to right, starting with count zero. Each $\ww{a}$ adds one. Each $\dd$ closes the count and resets it to zero. Keep only positive closed counts. Ignore other letters and discard the unfinished count at the end. Accept exactly the lists
+\begin{equation}\label{counts}
+ \left(5\cdot 2^{5+4H},\ \underbrace{10,\ldots,10}_{m}\right),
+ \qquad H\in\N,\quad m\ge 2.
+\end{equation}
+Return $\vv(H+2)$, the exponent of two in $H+2$. Every failed test gives $\bot$.
+To recover $H$, divide the first count by five exactly, check for a power of two with exponent $j\ge5$ congruent to $1$ modulo four, and take $H=(j-5)/4$.
+For instance, $(160,10,10)$ gives $H=0$ and reports $1$. The list $(160,10)$ fails.
+
+In the general construction two of the trailing counts serve as checks. Before the answer is ready at least one is too large at every possible reporting boundary. After the answer the queue loses the trailing counts. Section~\ref{sec:safety} rules out any extra reading between boundaries.
+
+\lead{What a repeat means.} A second observation of the same number at a different step counts as another report, even if a reader would have stopped watching after the first. For a run halting at time $T$ define
+\[
+ \cset=\{(t,y)\mid 0\le t\le T,\ \obs(w_t)=y\in\N\}.
+\]
+Both conventions require a report strictly before $T$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Condition for result $v$ & Constraint on this one run\\\midrule
+Correct first report and agreement & $\varnothing\ne\cset\subseteq\{0,\ldots,T\}\times\{v\}$\\
+Exactly one report & $\cset=\{(\tau,v)\}$ for some $\tau<T$\\
+\bottomrule
+\end{tabular}
+\end{center}
+With the run and decoder held fixed, the second condition implies the first. The implication is strict. Consider the immediate-return example in the 13-symbol paper~\cite[Section~9]{tag13}. Its decoder reports $1$ at steps $169\,942$ and $224\,727$ and at 28 more steps before halting at $1\,664\,708$. That is one value at 30 distinct times.
+
+Cappallo's \href{https://hexagonmath.org/pdf/2612.00127v2\#page=1}{Theorem~1} for fifteen symbols~\cite{cap} permits further reports of the same value. This comparison concerns the theorem's guarantee. It makes no assertion that his implementation produces repeats.
+The 13- and 12-symbol designs~\cite{tag13,twelve} used agreement. The 10-symbol version~\cite{ten} already required exactly one report, as did the nine- and eight-symbol designs~\cite{nine,eight}. We keep that requirement here. The comparison is limited to the output condition. It does not order the full theorems, which also specify encodings and halting words. Both conventions allow universal computation.
+
+\formal{\src{Tag7/Statement}{71}{scan} \sep \src{Tag7/Statement}{81}{readValue} \sep \src{Tag7/Statement}{88}{decode} \sep \src{Examples/SevenTimes}{21}{FirstReport.at\_time}}
+
+\newpage
+\sect{A seven-symbol example you can run}\label{sec:example}
+A clock cell is $C\ee^x$. Put 20 cells in a row. Number them from zero and use the following padding lengths $x$ in order.
+\begin{center}
+\begin{tikzpicture}[x=.735cm,y=.58cm,font=\small\sffamily]
+\foreach \p [count=\i from 0] in {1,1,1,0,2,0,2,0,1,1,1,0,2,1,1,0,2,1,2,1}{
+ \filldraw[fill=ink!5,draw=ink!40] (\i,0) rectangle ++(.93,1);
+ \node[ink] at (\i+.465,.5) {\p};
+ \node[ink!80,font=\scriptsize\sffamily] at (\i+.465,1.42) {\i};
+}
+\foreach \i/\txt/\col in {3/helper/warm,13/output/accent,15/first/ink,17/second/ink}{
+ \draw[->,\col,thick,>=stealth] (\i-.035,-.76) -- (\i-.035,-.05);
+ \node[below,text=\col,font=\footnotesize\sffamily] at (\i-.035,-.72) {\txt};
+}
+\end{tikzpicture}
+\end{center}
+Immediately before the indicated cells insert four blocks. There is no initial cut.
+The last two blocks act as sentinels. Choosing $n$ fixes a template. Its only input is $h$.
+\begin{center}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+Cell & Purpose & Inserted word & At $n=h=0$\\\midrule
+3 & Helper & $(\ww{bbbbe})^{2^{1+4n}}$ & $\ww{bbbbebbbbe}$\\
+13 & Output & $W^{2^{6+4h}}$ & $W^{64}$\\
+15, 17 & One sentinel each & $W^{2^{2+4n}}$ & $W^4$ each\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $n=h=0$ the cells occupy $20\cdot14+20=300$ letters. The four blocks add $10+640+40+40$ letters. After $1\,906$ steps the output has 32 tiles and each sentinel has two. Each tile contains five $\ww{a}$'s. Clock cells supply the closing $\dd$'s. This gives the counts $(160,10,10)$ in~\eqref{counts}.
+
+\begin{center}
+\begin{tabular}{@{}rrlll@{}}
+\toprule
+Step & Length & Front of queue & Observation & Reason\\\midrule
+$1\,905$ & 667 & $\ww{ezzDDDD}\ldots$ & $\bot$ & Wrong prefix\\
+$\mathbf{1\,906}$ & 665 & $\ww{zDDDDzz}\ldots$ & $\mathbf{1}$ & All tests pass\\
+$1\,907$ & 664 & $\ww{DDDzzDD}\ldots$ & $\bot$ & Wrong prefix\\
+$1\,908$ & 665 & $\ww{DzzDDDe}\ldots$ & $\bot$ & A $\ww{d}$ is present\\
+$6\,498$ & 1 & $\bb$ & $\bot$ & Halt\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, the step after the report consumes $\ww{zD}$ and appends $\ee$. The step after that consumes $\ww{DD}$ and appends $\ww{dzz}$. The whole remaining run is silent.
+
+\lead{Four literal runs.} The last line records equality of the entire queue. Determinism makes the silent segment repeat forever. We do not need the least return time.
+\begin{center}
+\begin{tabular}{@{}llrrll@{}}
+\toprule
+Run & $(n,h)$ & Initial length & Report step & Value & Endpoint\\\midrule
+\texttt{one} & $(0,0)$ & $1\,030$ & $1\,906$ & $1$ & $\bb$ at $6\,498$\\
+\texttt{zero} & $(0,1)$ & $10\,630$ & $16\,066$ & $0$ & $\bb$ at $58\,128$\\
+\texttt{two} & $(0,2)$ & $164\,230$ & $242\,626$ & $2$ & $\bb$ at $884\,208$\\
+\texttt{loop} & $(1,0)$ & $2\,380$ & --- & $\bot$ & $w_0$ at $168\,317$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These short templates use the same table and decoder as Theorem~\ref{main}. The general compiler uses much larger clocks. Section~\ref{sec:times} proves the example for unbounded inputs.
+\formal{\src{Tag7/Compact}{16}{template} \sep \src{Tag7/Compact}{25}{one} \sep \blob{scripts/check_tag7.py}{\texttt{python3 scripts/check\_tag7.py}}}
+
+
+\newpage
+\sect{The arithmetic of a sweep}\label{sec:sweeps}
+The same table carries two periodic patterns. A clock cell takes three passes through the queue to regenerate. A data block takes two. Their relative timing lets one register change the way the table acts on another. We first calculate the words at pass boundaries, then prove what can be observed between them.
+
+\lead{From steps to sweeps.} Number positions from zero. For $q\in\{0,1\}$ let $F_q(w)$ concatenate the productions at positions of parity $q$ in $w$. Call $q$ the \emph{lane}. Write $\cut_q w$ for $w$ with its first $q$ letters dropped and $\xor$ for addition modulo two, reducing lengths modulo two as needed. Then
+\[
+ F_q(uv)=F_q(u)F_{q\xor|u|}(v).
+\]
+A \emph{sweep} consumes the letters present at its start. Suppose $F_q(w\text{ without its last letter})\ne\varepsilon$. We call this an \emph{early emission}. Then
+\begin{equation}\label{sweep}
+ \cut_q w \ \longrightarrow^{\,\lceil|\cut_q w|/2\rceil\,}\
+              \cut_{q\xor |w|} F_q(w).
+\end{equation}
+Indeed, until the old letters run out, the queue consists of their unconsumed suffix followed by the productions already written. Each step consumes a pair. If a single old letter remains, an earlier emission supplies its partner. This consumes the first new letter and accounts for the cut. For instance $\ww{aaz}\to\ww{zb}\to\ee$ leaves $\cut_1(\ww{be})$.
+
+\lead{Clock cells.} Three sweeps form a \emph{command}. A cell $C\ee^x$ has the following first two images, independent of $x\ge0$ since $P(\ee)=\varepsilon$.
+\begin{center}
+\begin{tabular}{@{}clll@{}}
+\toprule
+$q$ & $F_q(C)$ & $F_0 F_q(C)$ & $F_1 F_q(C)$\\\midrule
+0 & $\ww{edzzdzzedzzdzzdzz}$ & $\ww{ezGezGeezGe}$ & $\ww{zGeeezGee}$\\
+1 & $\ww{edzzdzzedzz}$ & $\ww{ezGezGe}$ & $\ww{zGeee}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both images have odd length. On lanes $q,p,k$ local to the cell, direct substitution gives
+\begin{equation}\label{cell}
+ F_k F_p F_q(C\ee^x)=
+ \begin{cases}
+ C\ee^{2-q-p} & k=p,\\
+ \ee C^{2-q-p} & k\ne p.
+ \end{cases}
+\end{equation}
+In particular the three even selections give $C\ee\ee$. The other branch will allow the number of clock cells to decrease.
+
+\lead{Data blocks.} Write $\B_E=W^{2^E}$. The two images $F_0 W=\bb$ and $F_1 W=\ww{bbbbe}$ are odd. For any lane $p$, $F_p(\ww{bbbbe})=W^2$. Selecting alternate letters across pairs of these images gives
+\begin{equation}\label{pair}
+ F_p F_q(W^{2m})=
+ \begin{cases} W^m & q=0,\\ W^{4m}&q=1.\end{cases}
+\end{equation}
+Thus $E>0$ falls by one or rises by one. At $E=0$, lane one still causes a rise, but the intermediate word has odd length. We use this change of parity to test for zero.
+\formal{\src{Tag7/Sweep}{59}{sweep} \sep \src{Examples/SevenTimes}{57}{sweep\_time} \sep \src{Tag7/Cells}{28}{clock\_out} \sep \src{Tag7/Data}{23}{paired}}
+
+\newpage
+\sect{A single test for silence inside a command}\label{sec:safety}
+Only $\ww{G}$ produces $\dd$, and no production starts with $\dd$. These two facts about the marker $\ww{zD}$ suffice for the second and third sweeps of every command. For the first sweep we use the form of its entry word.
+
+\begin{lemma}[Interior of a command]\label{interior}
+Let $w$ contain a complete $C$ and neither $\ww{d}$ nor $\ww{G}$. Suppose that either $w$ starts with $C$, or $\scan(w)$ has fewer than three entries, where $\scan$ is the count list of Section~\ref{sec:answer}. From either initial cut the three sweeps exist. Every observation strictly between the start and end of the command is silent. This includes the two intermediate sweep boundaries.
+\end{lemma}
+\begin{proof}
+\emph{Availability.} Use one occurrence of $C$. In $C$ and each of the first and second images in Section~\ref{sec:sweeps}, positions of either parity before the last letter include at least one letter with a nonempty production. For example the shortest second image is $\ww{zGeee}$, with both $\zz$ and $\ww{G}$ productive. Prefixes only select the local lanes. Hence~\eqref{sweep} applies three times.
+
+\emph{The marker at a junction.} If the old word of a sweep has no $\dd$, the decoder is silent while any old letter remains. With two or more old letters the second cannot be $\dd$. With just one, the second would have to be the first letter emitted. No production begins with $\dd$, even when earlier productions are empty.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.64cm,font=\small\sffamily]
+\filldraw[draw=ink,fill=ink!6] (0,0) rectangle (1.8,1);
+\filldraw[draw=accent,fill=accent!5] (1.8,0) rectangle (10.9,1);
+\node[text=ink] at (.9,.5) {last old};
+\node[text=accent] at (6.35,.5) {productions already appended};
+\draw[->,warm,thick,>=stealth] (2.15,-.65) -- (2.15,.12);
+\node[anchor=west,text=warm,font=\footnotesize\sffamily] at (2.4,-.6) {Even here the second letter cannot be $\dd$.};
+\end{tikzpicture}
+\end{center}
+The old words in sweeps two and three both lack $\dd$. The first image lacks it because $w$ has no $\ww{G}$. The second lacks it because $w$ has no $\ww{d}$, the only source of $\ww{G}$. This proves silence for both sweeps, independently of their outputs.
+
+\emph{Entry to the command.} If $w$ starts with $C$, then with either cut the first deletion reads $\zz$ and the next front is $\dd$. The second deletion reads $\dd$ and appends $\ww{dzz}$. The forbidden $\ww{d}$ remains while old letters are pending. This argument starts immediately after the first step, even when the starting word reports.
+
+If instead the scan is short, deleting an initial segment cannot increase its number of positive closed counts. No $\dd$ enters the first image, so appending any prefix of that image cannot close another count. This also gives silence at entry in the short case.
+\end{proof}
+\lead{How we use the lemma.} A command boundary may report, which is why both endpoints were excluded. At a boundary we test the decoder once on the actual cut word. For the open interval we need just the two hypotheses on the uncut word. There is no condition on the relative lanes of the last two sweeps, nor any requirement that the command leave a clock cell. Once no cells remain, the data and erasers alone cannot generate $\dd$.
+
+\formal{\src{Tag7/Safety}{97}{command} \sep \src{Tag7/Safety}{27}{Contains.ready} \sep \src{Tag7/Physical}{17}{between} \sep \src{Tag7/Physical}{40}{cell\_start} \sep \src{Tag7/Safety}{85}{sparse}}
+
+\newpage
+\sect{Exact times, including an example returning seven}\label{sec:times}
+\begin{proposition}\label{timing}
+For the family of Section~\ref{sec:example}, take $n=0$ and put $s=16^h$. For every $h\ge0$,
+\[
+\begin{array}{rl}
+ |w_0| &= 390+640s,\\
+ \cset &= \{(962+944s,\ \vv(h+2))\},\\
+ w_{3056+3442s} &= \bb.
+\end{array}
+\]
+For every $n>0$ and every $h$, the queue returns to its starting word in silence after 32 commands and the run is infinite.
+\end{proposition}
+\begin{proof}
+The input length follows by counting tiles. Here is a short reproducible calculation for the timings. Keep an uncut word $lAr$ and a cut $q$, initially zero. The variable block $A$ starts at $\B_{6+4h}$. Put $i=q\xor |l|$. At each sweep replace the four entries simultaneously by
+\[
+       (l,A,r,q)\ \gets\
+       (F_q l,\ F_i A,\ F_i r,\ q\xor |l|\xor|r|).
+\]
+The block stays even. Represent it by a tile power or its first image, updating by~\eqref{pair}. If $|A|=ds$, the time increment is $\lfloor(|l|+|r|+1-q)/2\rfloor+(d/2)s$. The following checkpoints give both coefficients of elapsed time.
+\begin{center}
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+Sweeps & $q$ & $|l|$ & $d$ & $|r|$ & Elapsed steps\\\midrule
+0 & 0 & 204 & 640 & 186 & $0$\\
+1 & 0 & 213 & 64 & 109 & $195+320s$\\
+2 & 0 & 119 & 320 & 97 & $356+352s$\\
+3 & 0 & 274 & 160 & 125 & $464+512s$\\
+4 & 1 & 205 & 640 & 175 & $664+592s$\\
+5 & 1 & 153 & 64 & 63 & $854+912s$\\
+6 & 1 & 201 & 320 & 145 & $962+944s$\\
+36 & 1 & 1 & 160 & 0 & $3062+3266s$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At sweep 6 the prefix is $\ww{zD}$ and the counts are $(160s,10,10)$. At sweep 36 the cut removes the lone $\ee$ before $\B_{4+4h}$. From $\B_j$, $j>0$, the next two sweeps cost $5\cdot2^j+2^{j-1}$ and yield $\B_{j-1}$. A single tile takes five steps. Thus the remaining cost is $11\cdot2^{4+4h}-6$, as required.
+
+For clarity, the finite checks use the following bounds. Through sweep 36 all middle exponents are positive. Each uncut image has length above 14, so at least one production precedes the last letter. Each command except the reporting one starts either with a failing prefix or failing counts. At later command boundaries fewer than three groups remain. Lemma~\ref{interior} covers the interiors. For $n>0$ run the same update with four separate variable blocks, starting at $(n,h)=(1,0)$. All blocks stay even and after 96 sweeps all blocks, paddings and the cut return. At main tile boundaries a sentinel has at least four tiles. On the other boundaries only the helper can supply $\ww{a}$. Increasing $n$ or $h$ multiplies each affected block by a power of 16, preserving parity and these rejection tests. The linked proofs perform the finite checks by kernel reduction.
+\end{proof}
+\lead{Answer 7.} Take $h=126$. Since $h+2=128$, the only report is $7$ at step $962+944\cdot2^{504}$. This is an exact symbolic calculation. The input has over $10^{154}$ letters.
+\formal{\src{Examples/SevenTimes}{195}{report\_time} \sep \src{Examples/SevenTimes}{208}{halt\_time} \sep \src{Examples/SevenTimes}{223}{seven} \sep \src{Examples/SevenFrames}{191}{diverges}}
+
+
+\newpage
+\sect{From a program to a single output register}\label{sec:history}
+We turn to the general construction. A finite sequence of conditional updates will simulate one edge of a reversible counter machine. The queue will repeat its control pattern after each such sequence until a halt flag signals that the answer is ready. The main issue is to make the same periodic control both execute these updates and disappear after the report.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,>=stealth]
+\foreach \l/\r/\txt/\col in {0/3.2/{counter machine}/ink,3.9/7.35/{reversible edges}/ink,8.05/11.2/{zero tests}/accent,11.9/15.45/{initial queue}/accent}{
+ \filldraw[fill=\col!6,draw=\col,rounded corners=2pt] (\l,0) rectangle (\r,.74);
+ \node[text=\col] at ({(\l+\r)/2},.37) {\txt};
+}
+\foreach \x in {3.2,7.35,11.2}\draw[->,ink] (\x,.37)--++(.69,0);
+\end{tikzpicture}
+\end{center}
+
+\lead{Source machines.} A standard machine has finitely many states, edges and natural-number registers, an entry, a halt state and a selected output register. An edge increments one register, decrements a positive register, tests zero or positivity, or makes no data change. Failed tests and decrements at zero disable the edge. Each nonterminal configuration enables exactly one edge. The halt has no outgoing edge. Reverse an edge by exchanging its endpoints and interchanging increment with positive decrement. Tests and no-ops are self-inverse. A reversible machine has at most one forward and at most one reverse choice at every configuration. We only require progress along the runs used below.
+
+\lead{History.} We use the reversible simulation of~\cite{ut,nine} with a freely chosen initial history. Take history $H=a$ and scratch $R=0$. Number the source edges $0,\ldots,M-1$. After executing edge $i$ transfer $H$ into $R$ in a private loop. Enter station $i$ of a chain shared by edges with the same destination. Stations $0,\ldots,M-1$ each increment $H$ and advance with a positive test. At station $M$, decrement positive $R$ and return via $H>0$ to station zero, or exit on $R=0$. The first traversal adds $M-i$ and each unit transferred adds $M$. Thus the change is
+\[
+                   (h,0)\longmapsto (Mh+M-i,0).
+\]
+Entry to a private transfer tests $R=0$ and re-entry tests $R>0$. Entry to station $i$ from the transfer tests $H=0$, whereas ordinary advancement and return test $H>0$. Private intermediate states and these disjoint tests give unique inverse choices. Each source step expands into a finite nonempty path. The new history exceeds $h$ even for $M=1$. With no edges there is no history update.
+
+\lead{Packing.} At the source halt absorb every original register, the output last. To absorb a register with content $v$, first set $H\gets 2H+1$. Then, for each unit removed from the register, set $H\gets 2H+2$. The latter assignment doubles $H+2$, giving
+\begin{equation}\label{pack}
+                  H_{\rm new}+2=2^v(2H_{\rm old}+3).
+\end{equation}
+Use private transfers into $R$ and the same two-increment chain, entering at stations one and zero, respectively. The chain exits to the next zero test on the register being absorbed. The inverse choices are disjoint as above. All packing stages terminate. After the last one only $H$ can be nonzero, $H\ge a$, and $\vv(H+2)$ is the result. The final packing stage also supplies a nonempty computation when the original machine starts at halt.
+\formal{\src{Tag9/History}{107}{reversible} \sep \src{Tag9/HistoryRun}{74}{segment} \sep \src{Tag9/Transfer}{116}{packed} \sep \src{Tag7/History}{35}{reach} \sep \src{Tag7/Compile}{31}{all\_returns}}
+
+\newpage
+\sect{One edge as a list of zero tests}\label{sec:logical}
+Write $\bit{P}$ for one if $P$ holds and zero otherwise. A \emph{gate} tests one register for zero. If it is zero, add prescribed changes in $\{-1,0,1\}$ simultaneously to the other registers. The tested register is unchanged. Every decrement must have a positive target when it fires.
+
+\lead{Flags and latches.} Introduce one flag per state, zero at the current state and one elsewhere. Give each reversible edge a latch initially equal to one. Keep a constant zero register for unconditional changes. Use three successive passes over the finite edge list.
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item For each edge add the failure bit of its condition to the source flag. For a positive test or a decrement add $\bit{r=0}$. For a zero test add one and then subtract $\bit{r=0}$. For an unconditional edge add nothing. If the resulting flag is zero, lower the latch by one. Undo the temporary additions in reverse order. Exactly the enabled edge now has latch zero.
+\item Test each latch to apply its data change. When the endpoints differ, increment the source flag and decrement the destination flag in the same gate. The latch is unchanged. A self-loop leaves all flags fixed.
+\item Repeat the selection procedure on inverse edges, raising the selected latch. The inverse of the edge taken is enabled and reversibility makes it unique. This restores all latches.
+\end{enumerate}
+Let $Q$ be the flag of the halt following the final packing stage. As the last logical gate, if $Q=0$, subtract one from every other flag and every latch. They are all one. By~\eqref{pack}, every register except $H$ is now zero.
+
+\lead{Physical layout.} Use an even number $N\ge4$ of rows. Row 0 is a shared helper. Rows 1 and 2 store $H$ and $Q$. The other rows, denoted $Z$, hold all remaining registers, with a spare zero row if necessary. Number gaps by the number of clock cells preceding them. For $0\le j<N$ set
+\begin{equation}\label{gaps}
+               u_j=1024\cdot8^j,\qquad J_j=3u_j-1.
+\end{equation}
+Place a single block for row $j$ in gap $J_j$ of an even-length array of $L>J_N$ cells. Distances are compressed in this sketch.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily]
+\draw[ink!60] (0,.35)--(15.55,.35);
+\foreach \x in {.15,.4,.65,3.15,3.4,3.65,3.9,6.2,6.45,6.7,6.95,9.25,9.5,9.75,10,12.25,12.5,14.9,15.15,15.4}{
+ \draw[ink!65] (\x,.15)--(\x,.55);
+}
+\foreach \x/\txt/\gap/\col in {1.9/helper/0/warm,5.05/$H$/1/accent,8.1/$Q$/2/ink,11.12/$Z$/3/ink,13.85/$Z$/{N-1}/ink}{
+ \filldraw[draw=\col,fill=white,rounded corners=1.5pt] (\x-.87,0) rectangle (\x+.87,.7);
+ \node[text=\col] at (\x,.35) {\txt};
+ \node[below,ink] at (\x,-.02) {$J_{\gap}$};
+}
+\node[fill=white] at (12.73,.35) {$\cdots$};
+\end{tikzpicture}
+\end{center}
+Between gates row $j>0$ has exponent $16+4x_j$ for value $x_j$. The helper starts at exponent 20. In these units 16 represents zero and 20 represents one. An elementary test can change only rows in the opposite phase. The helper alone has the opposite phase to all main rows. Section~\ref{sec:pulse} shows how three elementary tests implement one gate.
+\formal{\src{Tag9/Passes}{159}{transition} \sep \src{Tag7/Map}{27}{name} \sep \src{Tag7/Map}{60}{book} \sep \src{Tag7/Gaps}{23}{gap\_eq} \sep \src{Tag7/Relay}{64}{passes}}
+
+\newpage
+\sect{How the clock controls each row}\label{sec:clock}
+Write $s$ for command time. On binary streams on $\mathbb Z$ use the delay $Sg(s)=g(s-1)$ and difference $\Delta=1+S$ over $\F$. For a power of two $u$, $\Delta^u=1+S^u$. Choose a periodic stream $g$ with $\Delta^{L+1}g=1$. Section~\ref{sec:schedule} specifies what we need from the stream, and the appendices construct it.
+
+\lead{Unperturbed lanes.} Suppose the global second lane at time $s$ is $p=g(s)$. Enter the command with cut $g(s-1)$. The odd lengths of both intermediate clock images mean that, with even data contributions, cell $i$ sees $p\xor(i\bmod 2)$ on sweeps two and three. If its first lane is $q_i(s)$, its next padding by~\eqref{cell} is
+\[
+             2-q_i(s)-(p\xor(i\bmod 2)).
+\]
+For now all first lanes pass through the data unchanged. Crossing a cell adds the parity of its current padding to the first lane. Hence, with the cell index reduced modulo two in binary sums,
+\[
+ q_0=Sg,\qquad q_{i+1}=\Delta q_i+Sg+i,\qquad
+ q_i=g+\Delta^{i+1}g+\bit{i>0\text{ and }i\text{ even}} .
+\]
+The last formula follows by induction. In particular $q_L=g$, since $L$ is positive and even. Thus the proposed second lane is exactly the first sweep's exit. The other sweeps exit on $p$ as well. To start at any specified time, use the padding formula from the preceding command.
+
+\lead{Row controls.} Let $c_j$ be the complement of the first lane entering row $j$. Since $J_j$ is odd and $\Delta^{3u}=(1+S^u)(1+S^{2u})$, in an unperturbed command
+\begin{equation}\label{tap}
+              c_j(s)=1\xor g(s-u_j)\xor g(s-2u_j)\xor g(s-3u_j).
+\end{equation}
+The second and third physical lanes at the row are both $1-p$. Use $\sg(c)=1-2c$ for the signed effect of a control.
+
+\lead{Two phases.} A row alternates between a full block $\B_E$ and the intermediate word
+\[
+       I_a(E)=F_{1-a}\bigl(\B_{E-\sg(a)}\bigr),\qquad a=p(s-1).
+\]
+Here $E$ already includes the change begun on the previous third sweep. Main rows are full at even $s$, the helper at odd $s$. Applying~\eqref{pair} gives
+\begin{equation}\label{update}
+\begin{array}{rcl}
+ \B_E &\longmapsto& I_p(E+\sg(c_j)+\sg(p)),\\
+ I_a(E)&\longmapsto& \B_{E+\sg(p)} .
+\end{array}
+\end{equation}
+In the first line the first two sweeps complete one update and the third starts another. In the second line sweep one completes the previous update. The remaining two perform the next. Only a full row samples $c_j$. For example, with $c_j=1$ and $p=0$ the two changes to a full row cancel. An intermediate row gains one under the same controls. This is why the helper and the main rows can be addressed separately.
+\formal{\src{Tag7/Motion}{23}{primary\_flow} \sep \src{Tag7/Motion}{18}{primary\_gap} \sep \src{Tag7/Rows}{19}{mid} \sep \src{Tag7/Action}{55}{move} \sep \src{Tag7/Live}{11}{live\_all}}
+
+\newpage
+\sect{A zero test on a single copy}\label{sec:pulse}
+We must allow a controlled exception to even length. Use the following exact safety checks for~\eqref{update}. Require the new exponent to be positive. A full block must start at $E\ge1$ and an intermediate block normally at $E\ge2$. In the exceptional case $E=1$, $a=p=0$, the intermediate block is $\ww{bbbbe}$. It emits $W^2$ on either first lane and toggles that lane for the cell to its right. Call this a \emph{hit}. The other two lanes still pass unchanged. A \emph{strong} check requires $E\ge2$ in both phases and forbids hits.
+
+\lead{Two hits.} Fix row $r$, $u=u_r$, and a time $h$ when it is intermediate. Write $\delta_h$ for a single pulse at $h$. A successful test will create hits at $h$ and $h+4u$. Put $f=\delta_h+\delta_{h+u}$. A failed test uses $f=0$.
+\begin{lemma}\label{bend}
+The two hits are consistent with global second lane $p=g+f$. They restore the unperturbed cut and paddings after the test. The change in $c_j$ is
+\[
+ \begin{cases}
+ (S^{u_j}+S^{2u_j}+S^{3u_j})f & j\le r,\\
+ f & j>r.
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Up to and including entry to the tested row, use the first-lane formula of Section~\ref{sec:clock} with $g+f$. From its exit onwards use $q_i+f$, where $q_i$ is the unperturbed lane. Both solve the padding recurrence on their respective cells, since $\Delta f+Sf=f$. Their difference at the test is
+\[
+              \Delta^{3u} f=\Delta^{4u}\delta_h=\delta_h+\delta_{h+4u}.
+\]
+Thus the two changes occur exactly at the prescribed hits. At $L$ the lane is $g+f$, closing the recurrence. Equation~\eqref{tap} gives the claimed controls. Before the tested cell the largest delay is at most $3u-1$. All changes have therefore passed by the end of the second hit command. This proves restoration of the clock. Appendix~\ref{app:active} verifies the exponent paths.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=2.25cm,y=.55cm,font=\small\sffamily,>=stealth]
+\foreach \i/\txt in {0/{$h$},1/{$h+u$},2/{$h+2u$},3/{$h+3u$},4/{$h+4u$}}{
+  \node[ink] at (\i,1.8) {\txt};
+  \draw[ink!20] (\i,-.24)--(\i,1.35);
+}
+\foreach \y/\txt in {0/{hits at the row},1/{change in $p$}}{
+  \node[anchor=east,ink] at (-.36,\y) {\txt};
+  \draw[->,ink!55] (-.28,\y)--(4.38,\y);
+}
+\foreach \x in {0,1} \fill[accent] (\x,1) circle [radius=3pt];
+\foreach \x in {0,4} \fill[warm] (\x,0) circle [radius=3pt];
+\end{tikzpicture}
+\end{center}
+\lead{Transmitting an update.} The two changes in $p$ flip nominal bits $1,0$, giving $+2,-2$ on every row. The remaining changes occur only at the hit parity, where rows in the same phase as $r$ ignore $c_j$. For a later row in the opposite phase there are two flips in $c_j$. Flipping a nominal 1 gains two and flipping a 0 loses two. Prescribe $00,10,11$ to request respectively $-4,0,+4$. For an earlier responding row there are two groups of three flips. Precede each requested bit by $1,0$ so the two extra changes cancel.
+
+\lead{One logical gate.} Test main register $i$ and on zero lower the helper from 20 to 16. Test the helper and on zero make the requested changes to all targets. Test $i$ again to restore the helper. The middle test leaves $i$ unchanged, so the first and last tests agree. All main rows can now communicate using one shared helper.
+\formal{\src{Tag7/Perturb}{51}{bend\_hit} \sep \src{Tag7/Perturb}{58}{bend\_control} \sep \src{Tag7/Perturb}{68}{straight} \sep \src{Tag7/Relay}{54}{one}}
+
+
+\newpage
+\sect{What the finite schedule must achieve}\label{sec:schedule}
+A program supplies the list of gates in Section~\ref{sec:logical}. Replace each by the three elementary tests of Section~\ref{sec:pulse}, and append two more. First test $Q$ and on zero lower the helper by four exponent units. Then test the helper and on zero lower every $Z$ by four units. This last operation is a change of representation allowed only at termination. It takes exponent 16 to 12.
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Before the final window & Helper & $H$ & $Q$ & Each $Z$\\\midrule
+Continuing & 20 & $16+4H$ & $\ge20$ & $\ge16$\\
+Terminating & 16 & $16+4H$ & 16 & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Finite schedule]\label{schedule}
+From the number $N$ of rows and the list of elementary tests one can compute an even $K>0$, a clock length $L$, a periodic control stream $g$ satisfying $\Delta^{L+1}g=1$ and an even starting phase. For every legal execution of the list the following hold.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item Each test has two hits precisely when the tested exponent at entry is 16. Otherwise it starts at least at 20 and has no hits. Its net changes are exactly those requested on the opposite phase. Only a successfully tested row can use a non-strong check.
+\item In the continuing case the remaining schedule gives a strong path to the starting phase of the next period with all updated exponents preserved.
+\item In the terminating case a strong path ends at an even time $t-1$ with helper and all rows from 2 onwards at exponent one, and the output at exponent $5+4H$. At this boundary the cut is one. The next two commands produce the clock data specified in Sections~\ref{sec:exit}--\ref{sec:meter}.
+\end{enumerate}
+\end{lemma}
+The construction is in Appendices~\ref{app:windows}--\ref{app:period}. The short windows there control the tests. Additional degrees of freedom in the long period set the lifetime of the clock after a report. All constants are chosen before the input is known.
+
+\lead{Why the schedule suffices for silence.} At odd command times the main rows are intermediate images and have no $\ww{a}$. Only the helper could give a closed count, so the decoder rejects. At even times the helper is intermediate and the main rows are full. The initial cut can remove only a $\zz$. Clock cells contribute no $\ww{a}$ and close each row's count. Thus the list is
+\[
+           (5\cdot 2^{E_1},\ 5\cdot 2^{E_2},\ \ldots,\ 5\cdot 2^{E_{N-1}}).
+\]
+At each even command time strictly before the reporting boundary, at least one of rows 2 and 3 passes a strong check and hence has exponent at least two. Its count exceeds ten. Lemma~\ref{interior} applies because the uncut queue starts with $C$. Consequently the whole path is silent up to the designated reporting boundary.
+\formal{\src{Tag7/Release}{36}{done} \sep \src{Tag7/Group}{108}{gate} \sep \src{Tag7/Journey}{55}{one} \sep \src{Tag7/Readout}{33}{protected\_value} \sep \src{Tag7/Program}{74}{lap}}
+
+\newpage
+\sect{Making the answer visible once}\label{sec:exit}
+Let $t-1$ be the even command whose entry word reports. The schedule sets
+\[
+ g(t-3),g(t-2),g(t-1),g(t),g(t+1)=0,1,1,0,1
+\]
+and gives physical first lane zero to all main rows at $t-1$. At $t$ the unperturbed first lane is zero at the helper and $1\xor(j\bmod2)$ at every row $j\ge2$.
+
+\lead{At entry to command $t-1$.} The cut exposes $\ww{zD}$. The helper $I_1(1)=\bb^4$ contributes no count. The output contributes $5\cdot2^{5+4H}$ and the $N-2$ later rows contribute ten each. Thus~\eqref{counts} reports $\vv(H+2)$. The next step removes the marker.
+
+\lead{Effect on the blocks.} Set $d=4+4H$. The entries below are uncut contributions at command boundaries. They follow by applying $F$ on the indicated blocks.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Row & At the report & After command $t-1$ & After command $t$\\\midrule
+Helper & $\bb^4$ & $W$ & $\varepsilon$\\
+Output & $\B_{d+1}$ & $\bb^{2^d}$ & $\B_{d-2}$\\
+Each later row & $W^2$ & $\bb$ & $\varepsilon$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $t-1$ the two later lanes at the odd gaps are zero. Each pair of tiles gives one tile and then one $\bb$. The four helper letters give $W^2$, then $\bb^2$, then $W$. At $t$ the singleton in row $j$ has $j-2$ preceding singletons. Its actual first lane is therefore $(1\xor(j\bmod2))\xor((j-2)\bmod2)=1$. All are skipped. The output has even length and gives $\B_{d-1}$ on either first lane. The helper $W$ gives $\bb$, which is skipped on the next sweep. The two remaining lanes at the output are zero and~\eqref{pair} gives $\B_{d-2}$.
+
+\lead{Effect on the cells.} At $t$ the number of singletons is $N-2$, which is even. The global second lane is zero. The odd image of the helper toggles that lane after gap $J_0$, so the third sweep starts on one. Before the helper the last two local lanes disagree. Beyond it they agree, since the helper's second image is empty. Equation~\eqref{cell} determines the entire new clock. The third sweep exits on one. We obtain a once-cut word consisting of $C$'s and erasers on either side of $\B_{2+4H}$. The global second lane of the next command is zero, as computed in Appendix~\ref{app:landing}.
+
+\lead{Observations.} At $t$ only the helper contains $\ww{a}$. At every later command boundary at most one block has $\ww{a}$ and it contains no $\dd$. Thus the count list has length at most one. Lemma~\ref{interior} covers both commands above and every subsequent command with a cell. Only the data and erasers remain when all cells disappear.
+\formal{\src{Tag7/Readout}{62}{visible} \sep \src{Tag7/Report}{15}{terminalData} \sep \src{Tag7/Sentinels}{20}{sentinels} \sep \src{Tag7/Kill}{23}{kill} \sep \src{Tag7/Report}{52}{report}}
+
+\newpage
+\sect{Why the clock disappears}\label{sec:meter}
+Record the first lane of each remaining $C$ in a list $w$, in order. An eraser toggles this lane and contributes no entry. Let $p$ be the global second lane. The output block and its images have even length throughout the following calculation, as justified below. When $|w|$ is odd the third sweep starts on $1-p$. By~\eqref{cell}, cell $i$ of first lane $q$ and second lane $p_i=p\xor(i\bmod2)$ leaves $\ee C^{2-q-p_i}$. The next cut is $p$, and the next list $A_p(w)$ replaces this entry by $2-q-p_i$ copies of $1-p_i$. Indeed, the leading eraser toggles the lane once per old cell. The next second lane is $1-p$.
+
+\lead{Measuring the remaining clock.} For $d\ne0$ let $\low(d)=2^{\vv(|d|)}$. Define $V_p(w)$ by starting at $2-p$ and scanning $w$ with these updates.
+\[
+  1\colon v\mapsto v+3,\qquad
+  0\colon v\mapsto B(v)=v-3+12\low(v-3).
+\]
+The initial residue modulo three is preserved, so the argument of $\low$ is nonzero. The scan increases strictly. In particular $B(1)=22$, $B(2)=11$, and every nonempty list has value at least four.
+
+\begin{lemma}\label{meter}
+For any list $w$ and bit $p$,
+\[
+        V_p(w)+3(p\xor |w|)=2V_{1-p}(A_p(w)).
+\]
+\end{lemma}
+\begin{proof}
+Scan the parent and child together. If the current values are $a,b$ and the next local lane is $i$, maintain $a+3i=2b$. This holds initially. At $i=0$ the parent is even. A parent zero adds nine and makes two child ones, while a parent one adds three and makes one child one. Both give $a'+3=2b'$. At $i=1$ a parent one makes no child and adds three. A parent zero makes one child zero, and $B(2b-3)=2B(b)$ by doubling the argument of $\low$. Thus $a'=2b'$. The lane toggles each time.
+\end{proof}
+
+\lead{A small example.} The list alone need not get shorter on every command. Here is the recurrence for $K=4$, showing $(p,w,V_p(w))$ at each boundary.
+\[
+  (0,011,17)\ \longrightarrow\ (1,111,10)\ \longrightarrow\
+  (0,1,5)\ \longrightarrow\ (1,1,4)\ \longrightarrow\ (0,\varepsilon,2).
+\]
+\lead{The target.} The schedule chooses $K$ even and starts the remaining clock at $p=0$, $V_0(w)=2^K+1$. Its prefix $u$ before the output satisfies $V_0(u)<3+2^{K-1}$. Appendices~\ref{app:tune}--\ref{app:value} prove both estimates. For $k>0$, a value $2^k+1+p$ forces odd length by Lemma~\ref{meter} and gives the child value $2^{k-1}+1+(1-p)$. For a prefix $u$ the lemma gives $V_{1-p}(A_p(u))-3\le(V_p(u)-3)/2$. At $k=1$ the prefix value is below four and the whole list has $p=1$, value four. Thus the only remaining cell lies after the output and has first lane one. Its image is $\ee$.
+
+Choose the initial history $a=K$ in Section~\ref{sec:history}. Since $H\ge K$, the output starts this phase with exponent $2+4H\ge3K+1$. Each sweep costs at most one exponent unit and projections stay even. After $K$ commands, an even number, the output is a full $\B_j$ with $j\ge1$. The word is $\cut_1(\B_j\ee)$. The odd total length cancels the cut on the first sweep. Lane one projects the block to $(\ww{bbbbe})^{2^j}$, the eraser contributes nothing and the next sweep yields $\B_{j+1}$. Now the halving argument in Section~\ref{sec:times} ends at $\bb$. No letter in this tail can generate $\dd$.
+\formal{\src{Tag7/Meter}{120}{recursion} \sep \src{Tag7/Meter}{126}{turn} \sep \src{Tag7/Collapse}{82}{endWalk} \sep \src{Tag7/Cargo}{100}{finalDrain}}
+
+
+\newpage
+\sect{A fixed template for a counter machine}\label{sec:template}
+\begin{lemma}\label{machine}
+For every standard counter machine and choice of output register, one template works for all initial register files. Each terminating computation gives one correct report and a strictly later halt at $\bb$. Every infinite computation gives an infinite silent run.
+\end{lemma}
+\begin{proof}
+Form the reversible machine and the list of gates in Sections~\ref{sec:history}--\ref{sec:logical}. Compute the schedule of Lemma~\ref{schedule} for this list. We now give the template explicitly.
+
+Let $s_0$ be the starting phase and let $a=g(s_0-1)$. Use $L$ clock cells, with the unperturbed lanes of Section~\ref{sec:clock}. For $0\le i<L$ write
+\[
+              x_i=2-q_i(s_0-1)-\bigl(a\xor(i\bmod2)\bigr).
+\]
+Place $C\ee^{x_i}$ at cell $i$. Insert row $j$ just before cell $J_j$, using the following words.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Row & Initial value or role & Word\\\midrule
+0 & Helper & $I_a(20)$\\
+1 & History $K$ & $\B_{16+4K}$\\
+2 & Flag of the final halt & $\B_{20}$\\
+$j\ge3$ & Initial register value $v_j$ & $\B_{16+4v_j}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use the flags and latches of Section~\ref{sec:logical}. Scratch and spare registers start at zero. Concatenate and apply $\cut_a$. This is a template in the sense of Section~\ref{sec:main}. With $v_1=K$ and $v_2=1$ the resulting length is
+\[
+         14L+\sum_{i=0}^{L-1} x_i+|I_a(20)|+
+               10\sum_{j=1}^{N-1}2^{16+4v_j}-a .
+\]
+The history seed does not enter the choice of the schedule. The construction of the schedule uses the list of operations on the rows. It never needs to know how many times the computation will traverse this list. Once $K$ is known, the history block becomes constant text. Only the original input registers require substitution.
+
+By Section~\ref{sec:logical} one execution of the list implements one reversible edge. On a continuing edge, Lemma~\ref{schedule} restores the clock and the representation of every row. The substitutions now encode the new register file and state. Section~\ref{sec:schedule} gives silence at the boundaries and Lemma~\ref{interior} throughout the interiors. Every such period uses a positive finite number of pair deletions. Consequently infinitely many simulated edges cover every finite tag time.
+
+On termination there is a last edge, even if the source starts at halt, because packing includes at least one register. All rows needed for the final preparation are then zero. The schedule reaches the unique reporting boundary. Equation~\eqref{pack} identifies the decoded value. Sections~\ref{sec:exit}--\ref{sec:meter} give silence thereafter and a halt at $\bb$.
+\end{proof}
+\formal{\src{Tag7/Format}{84}{render} \sep \src{Tag7/Lower}{18}{seed} \sep \src{Tag7/Lower}{29}{start} \sep \src{Tag7/Release}{62}{lap} \sep \src{Tag7/Release}{66}{finish} \sep \src{Tag7/Universal}{27}{universal}}
+
+
+\newpage
+\sect{Compiling partial recursion into loops}\label{sec:partial}
+This section gives the source language used for Theorem~\ref{main}. A graph $G(x,v)$ relates $x\in\N^n$ to a possible value $v\in\N$. Start with zero at every arity, unary successor and projections. Close under strict composition, primitive recursion on the first argument and unbounded minimisation, as specified below.
+
+\begin{lemma}\label{realise}
+For every such graph, input locations $r_0,\ldots,r_{n-1}<k$ and arbitrary initial register contents, a fixed structured program returns precisely the values in the graph. The result is in register $k$ and all registers below $k$ are preserved.
+\end{lemma}
+\begin{proof}
+Induct on the construction of the graph. Use increment, decrement truncated at zero, sequencing and a loop that runs while a specified register is positive. The assertion has two directions. Each terminating execution witnesses the graph and preserves the lower registers. Each graph witness yields a terminating execution with the stated result. In particular, scratch registers need no initialisation by the caller.
+
+\lead{Initial functions.} A loop of decrements clears a register. To copy $i$ to $j$, clear $j$ and a distinct temporary, transfer each unit of $i$ to both, then transfer the temporary back to $i$. The temporary and the destination may start with arbitrary contents. This gives zero and projections. Increment a copy for successor.
+
+\lead{Composition.} To evaluate $f(g_0(x),\ldots,g_{m-1}(x))$, run the inner programs successively with destinations $k+1,\ldots,k+m$. Each preserves the inputs and earlier results. Run $f$ on this row with destination $k+1+m$ and copy back to $k$. A finite execution contains all the inner results, even those ignored by $f$. Conversely, witnesses for the inner results and for $f$ supply the successive executions. The empty row also works.
+
+\lead{Primitive recursion.} For input $(a,x)$ require a finite sequence $u_0,\ldots,u_a$ with $f(x,u_0)$ and $g((u_i,i,x),u_{i+1})$ for $i<a$. Initialise registers $k,k+1,k+2$ to $u_0,0,a$ using the base program and a copy. While the last is positive, run the step program into $k+3$, copy its result to $k$, increment the index and decrement the remaining count. After $i$ iterations the triple is $(u_i,i,a-i)$. Induction on the iterations extracts the sequence from an execution or constructs the execution from the sequence.
+
+\lead{Minimisation.} The result $v$ requires $f((v,x),0)$ and, for every $i<v$, a $w>0$ with $f((i,x),w)$. Set candidate $k$ to zero and evaluate the test into $k+1$. While the result is positive, increment the candidate and evaluate again. Each completed iteration certifies the previous positive result. A finite exit supplies the required first zero, and the witnesses up to $v$ suffice to reach it. If a test is undefined the program cannot pass that candidate.
+\end{proof}
+
+\lead{A partial function.} For example, minimise the test $f(i,x)=x$ over $i$. For $x=0$ the first test succeeds and the result is zero. For $x>0$ the candidate increases forever. Both behaviours belong to the same program. At arity zero the same induction gives a program with no input registers.
+\formal{\src{Tag9/Statement}{150}{PartialRecursive} \sep \src{Tag9/Spec}{46}{Spec} \sep \src{Tag9/Primitive}{71}{realizable} \sep \src{Tag9/Search}{85}{minimization}}
+
+\newpage
+\sect{Universality and natural halting}\label{sec:finish}
+\lead{Finite control.} Represent a location by a list of commands still to execute. The empty list is the halt. With continuation $U$, a sequence $a$ then $b$ goes to $a::b::U$. A positive loop test enters the body with the loop itself followed by $U$ as continuation. A zero test goes to $U$. Increment and truncated decrement return directly to $U$, the latter by either a zero test or a positive decrement.
+
+The reachable lists belong to a finite set. Enumerate the locations of each subcommand with its specified continuation by structural recursion. A loop body is visited once in this enumeration, since its return address is already specified. The program mentions only finitely many registers. This gives a standard machine. Induction on a terminating structured execution gives a path to its continuation. Conversely, reading any finite path to the empty list backwards reconstructs a terminating execution, by the rule for the command at each location.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Apply Lemma~\ref{realise} with $k=n$ and $r_i=i$. Compile this program into finite control and choose register $n$ as output. Use Lemma~\ref{machine}, connecting the input locations to $x_i$ and replacing every other initial register by the constant zero. The resulting template is fixed before $x$ is supplied. Its substitution involves only finite arithmetic and concatenation. A graph witness gives the required report and halt. Without a witness there is no terminating execution, so the standard machine continues forever and the queue stays silent. The table enumerates seven distinct letters.
+\end{proof}
+
+\begin{corollary}\label{binary}
+If $(p,x)\mapsto\varphi_p(x)$ is jointly partial recursive, one template covers every program number $p$ and argument $x$.
+\end{corollary}
+Apply Theorem~\ref{main} in arity two. For any acceptable numbering this gives the usual two-input formulation. The formal statement needs only the joint graph hypothesis.
+
+\begin{corollary}\label{halting}
+The set of words on which this table halts is many-one complete among computably enumerable sets.
+\end{corollary}
+Every partial recursive domain reduces to halting by $x\mapsto E_u(x)$. The halting set itself is computably enumerable. Dovetail simulations on the finite words over the seven letters, increasing the time bound. Failure to reach time $t+1$ is equivalent to reaching a word of length below two by time $t$.
+
+\lead{What the proof checks.} For a graph $G$ the two statements proved in Lean are
+\begin{align*}
+    \forall v,\quad \text{\texttt{FirstReport}}(E_u(x),v)&\ \Longleftrightarrow\ G(x,v),\\
+                     \text{\texttt{Diverges}}(E_u(x))&\ \Longleftrightarrow\ \neg\exists v,\ G(x,v).
+\end{align*}
+Despite its short name, \texttt{FirstReport} requires silence at every other time, including the entire interval between the report and the halt. The kernel checks the joint-graph corollary, the reduction of domains to natural halting and the bounded stopping test. We use the standard characterisation of computably enumerable sets as partial recursive domains in the text.
+\formal{\src{Tag9/Control}{122}{standard} \sep \src{Tag7/Evaluator}{50}{partial\_recursive} \sep \src{Tag7/Consequences}{17}{numbering} \sep \src{Tag7/Consequences}{79}{halting\_reduction} \sep \src{Tag7/Consequences}{42}{stopsBy\_iff}}
+
+\newpage
+\sect{Scope and verification}\label{sec:scope}
+\lead{Which minimum?} Deletion number two is classical~\cite{cm}. Here the table, deletion number, halting rule and decoder are independent of the input and the program. The program enters through a template. The construction aims to reduce the alphabet size. We make no efficiency claim for initial word length, evaluation time or decoding time.
+
+Let $n_{\min}$ denote the minimum alphabet size for universality under the convention of Theorem~\ref{main}. The binary reachability theorem of De Mol~\cite{dm10} and Theorem~\ref{main} give
+\[
+                            3\le n_{\min}\le7.
+\]
+Indeed, ask whether the initial word can reach the empty word or either singleton, allowing time zero. Until the first such visit, appending before deletion in~\cite{dm10} gives exactly our steps. Thus binary halting is decidable. A one-letter table embeds in a binary table by adding an unused symbol. Universality for either alphabet would make every partial recursive domain decidable by the reduction of Corollary~\ref{halting}.
+
+The six-symbol construction of de Ferri\`ere~\cite{ut} recognises completion by exact repetition of a queue. A repeating nonterminal queue runs forever under our convention. In Section~\ref{sec:example} such a repetition witnesses divergence. The fifteen-symbol construction of Cappallo~\cite{cap} uses halting by length. Section~\ref{sec:answer} compares the output guarantees.
+
+\lead{Why the earlier lower bound still holds.} Theorem~11 of~\cite{eight} requires eight symbols for a particular family of local identities, even with unrestricted word lengths. For the specified clock word one of those identities is $F_0F_0F_0(C)=C$. In the present table the left side is $C\ee\ee$ by~\eqref{cell}. The padding carries the current lane information. The two tests of Section~\ref{sec:pulse} use one block per main register and cancel the effect on the clock by their timing. The seven-symbol construction lies outside the hypotheses of that lower bound.
+\formal{\src{Examples/Tag7}{12}{different\_clock} \sep \src{Tag8/Local/Statement}{25}{Identities} \sep \blob{Solution.lean}{\texttt{Solution.lean}}}
+
+\lead{Reproducibility.} Links labelled Lean point to the following revision, using Lean~4.37.1~\cite{lean} and its standard library. From the root of
+\href{\repo/tree/\rev}{\texttt{\small\rev}} run
+\begin{quote}\small
+\begin{verbatim}
+lake build
+lake env leanchecker --verbose --fresh Tag7
+lake env leanchecker --verbose --fresh Examples.SevenTimes
+python3 scripts/check_tag7.py --lean
+python3 scripts/check_tag7.py --times 126
+\end{verbatim}
+\end{quote}
+The first three commands build the proofs and replay them in the kernel. Use Python 3.10 or later for the remaining commands. The fourth compares the table, all four starting words and the literal runs with Lean. The last evaluates the formulas of Proposition~\ref{timing}. The \blob{lean/Tag7/README.md}{proof guide} and \blob{experiments/tag7/README.md}{example guide} give further details.
+
+\lead{Provenance.} Nikita Miropolskiy directed the search for a smaller alphabet. AI found the seven-symbol construction. OpenAI ChatGPT and Codex contributed to the project. Codex developed the Lean proofs, experiments and text of this revision. The \blob{formalization.yaml}{project record} documents the earlier stages. The reported checks are automated.
+
+
+\newpage
+\appendix
+\sect{A slot of 1024 commands}\label{app:windows}
+We give the construction promised in Lemma~\ref{schedule}. First we make a short block containing the whole program. Repeating it inside a much longer period will let us prescribe how long the clock survives after a report. Only one copy per period is allowed to act on the registers.
+
+\lead{Shape.} A \emph{slot} is an interval of 1024 commands beginning at a multiple of 1024. All three delays in~\eqref{tap} are whole slots. Write $b_j=\bit{j>0}$. Row $j$ is intermediate at offsets of parity $b_j$. The four parts of a slot in the nominal stream $g$ are as follows.
+\begin{center}
+\begin{tabular}{@{}rll@{}}
+\toprule
+Offsets & Length & Bits\\\midrule
+0--191 & 192 & Repeated $0001$ if active, all zeros otherwise\\
+192--223 & 32 & A freely chosen vector\\
+224--447 & 224 & A reflection of offsets 0--223\\
+448--1023 & 576 & A fixed pattern with three adjustable columns\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the reflection, reverse the order of the first 112 pairs, complement both bits of each pair, then exchange the first two reflected pairs. Never swap the two bits within a pair. Thus positions 224--227 use the complements at 220, 221, 222, 223 in this order. Each control $c_j$ inherits this reflection because it uses an odd number of taps.
+
+\lead{The first 448 commands.} Without pulses the net change is zero by reflection, separately for $g$ and the sampled $c_j$. In an inactive slot each of the first 96 pairs adds at least one to the exponent, and each of the last 96 removes at least one. The middle 64 commands use 96 signed units in all. Bounding from both ends, every prefix sum is at least $-2$, allowing for a partial pair. A single offset with one or both bits flipped changes this lower bound by at most four. Thus starting at 12 or higher is safe. In an active slot all three delays lead to inactive slots. On the first ramp $c_j=1$ and the gains of successive pairs alternate $+1,-1$. On the reflected ramp $c_j=0$ and the same two-pair cancellation holds. Both ramps are strong from 12. Appendix~\ref{app:active} checks the centre.
+
+\lead{The final 576 commands.} Start with repeated $0110$ and flip offsets
+\[
+       508,510,\quad 964,966,\quad972,973,974,975,\quad993,995.
+\]
+In a designated slot called a \emph{defect}, next set both occurrences of columns $460,461$ modulo 512 to zero. Finally, if a bit $f$ is set for the slot, invert columns $460,461,c$ modulo 512, with $c=452$ or $481$ fixed later. Denote this tail by $T(f,d)$, with defect bit $d$.
+
+The XOR of three tails is a tail with the two parameters XORed separately. Hence a row uses $p=T(f,d)$ and control $\neg T(f',d')$. From exponent 12 the following finite checks all give strong paths. For $d=d'=0$ the change is zero for arbitrary $f,f'$. With $f=f'$ the changes for $(d,d')=(1,0),(0,1)$ are respectively $4\sg(f),-2\sg(f)$. To reproduce these checks, apply~\eqref{update} for the 576 offsets for both phases and both choices of $c$. Strong paths translate upwards unchanged.
+\formal{\src{Tag7/Slot}{24}{raw} \sep \src{Tag7/Panel}{83}{reflects} \sep \src{Tag7/Balance}{119}{Ordinary.floor} \sep \src{Tag7/Finite}{75}{ramps} \sep \src{Tag7/Tail}{33}{buffer\_path}}
+
+
+\newpage
+\sect{The active centres}\label{app:active}
+Measure distances in slots, putting $U_j=8^j$. For an elementary test of row $r$ set $D=U_r$, $b=b_r$ and $k=30+b$. Use two active slots at relative positions 0 and $4D$. In each, position $i$ of the free vector means command offset $192+i$, $0\le i<32$. The proposed hits are at $i=k$.
+
+\lead{Requested vectors.} Use $g_i=\bit{i\bmod2=b}$ at both centres, except $g_k=0$ at the second. At slot $D$ the vector is all zeros. The following requests are for the nominal $c_j$, before applying the changes in Lemma~\ref{bend}.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item For $j=r$ use ones, except set position 31 to zero if $r=0$.
+\item For $j\ne r$ use $\lfloor i/2\rfloor\bmod2$. When $r=0$, set position $k$ of the first request for each main row to its first message bit from Section~\ref{sec:pulse}. Request the second bit at slot $D$.
+\item When $r>0$, the helper needs the triples $1,0,v$ and $1,0,v'$ at slots $1,2,3$ and $D+1,D+2,D+3$, where $v,v'$ are its message bits. Use constant vectors for these requests.
+\end{itemize}
+\lead{Checking the central 64 commands.} Extend both vectors by their reflections. On success flip $p$ at position $k$ of the first centre and, if $r=0$, flip the main controls there too. On the tested row mark both hits. Put $l=\bit{\text{first centre and success}}$ and let $v$ be the first message bit of a responding row. The complete check is small.
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Row & Start & End & Checks\\\midrule
+Tested, success & 16 & $16+2l$ & One hit at $k$\\
+Tested, failure & 20 & 20 & Strong\\
+Other, $r>0$ & 12 & $12+2l$ & Strong\\
+Other, $r=0$ & 12 & $12+2l-2l\sg(v)$ & Strong\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each possible phase and message, compute $d=\sg(p)+\bit{i\bmod2\ne b_j}\sg(c_j)$ at each offset. Check $E+d>0$ and $E\ge2$ before setting $E\gets E+d$. On the successful row allow $E=1$ in full phase and require $E=1$ in intermediate phase exactly at $k$, where the preceding and current $p$ are zero. This gives the table by 64 additions per case.
+
+In inactive slots the changed $p$ at $D$ costs two on success. Each responding control flip has the cost in Section~\ref{sec:pulse}. The tested row therefore starts its second centre at its original height. The cumulative correction at slot boundaries is never below $-4$, as seen by adding the two message contributions and the cancelling pairs. From 16 or more this leaves the 12 required in Appendix~\ref{app:windows}. Strong checks translate to higher inputs, giving the prescribed updates and no additional hits.
+\formal{\src{Tag7/Patterns}{51}{tested\_yes} \sep \src{Tag7/Patterns}{56}{tested\_no} \sep \src{Tag7/Patterns}{61}{passive} \sep \src{Tag7/Stage}{32}{run}}
+
+
+\newpage
+\sect{Fitting all requests into one block}\label{app:block}
+\lead{Main rows.} In one test let $G_z$ be the free vector of $g$ in relative slot $z$. A request $A$ for row $j$ at $z$ requires
+\[
+           G_{z-U_j}\xor G_{z-2U_j}\xor G_{z-3U_j}=\neg A.
+\]
+For $j>0$ use $\neg A,0,0$ there, at $z=0,4D$ and also $z=D$ when $r=0$. The triples are disjoint. For $j>r$ their positions lie between $-3U_j$ and $-U_j/2$. These bands are disjoint for different $j$, and for a fixed row the offsets differ by less than $U_j$. For $1\le j\le r$ the first triples are negative with magnitudes at most $3D$. The second lie at $D$ or in $[2D,4D-8]$. Distinct powers of eight times $1,2,3$ give distinct positions. The only use of $D$ as a delayed position is a prescribed zero.
+
+\lead{Helper.} Set $G_0=P$ and $G_{4D}=P'$ to the two required global vectors. Write $A,A'$ for the two helper requests. Always set $G_{4D-1}=\neg A'$. If $r=0$, set $G_{-1}=\neg A$. For $r>0$ use the following assignments, interpreting bits as constant vectors.
+\[
+\begin{array}{c|cccccc}
+z &-3&-1&1&2&D+1&D+2\\\hline
+G_z &\neg(A\xor P)&P&1&v\xor P&1&v'
+\end{array}
+\]
+Set every unassigned vector to zero. These assignments miss every main triple. Substitution gives $A,A'$ and, for $r>0$, exactly the two helper triples of Appendix~\ref{app:active}. The delayed slots feeding either active slot are inactive since $4D$ is never $U_j,2U_j,3U_j$.
+
+\lead{Terminal slot.} Use fifteen pairs $01$ followed by $10$. Request ones for the helper except position 28, which is zero. For a main row request ones except at position 31, where the bit is $j\bmod2$, and at positions 0 and 2 for $j\ne2$, where it is zero. Place each complemented request at relative slot $-U_j$, all other earlier vectors zero. Put $e_j=16$ for rows 0 and 2 and $e_j=12$ otherwise. The same addition check as in Appendix~\ref{app:active} gives a strong 30-command path from $e_j$ to 1, and a strong 64-command path from $e_j+4$ back to itself. Translation and the table in Section~\ref{sec:schedule} give precisely the two required behaviours. The reporting boundary is at offset 222.
+
+\lead{Block.} For $q$ elementary tests take $2^{\lfloor\log_2(q+5)\rfloor+1}$ stages of $2U_N$ slots each. In each of the first four stages designate slot $U_N$ as a defect. Then put one test per stage with origin $U_N$. Reserve the last slot of the last stage for the terminal slot. Fill unused space with inactive slots with zero free vectors. A test origin has room for $3U_{N-1}$ slots to its left and $4U_{N-1}$ to its right, since $U_j\le U_N/8$ for $j<N$. The short block length $B$ in commands is a power of two and exceeds $3u_N$. The diagram shows stages in chronological order, with widths schematic.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.67cm,font=\small\sffamily,>=stealth]
+\foreach \l/\r/\txt/\col in {0/3.4/{four defects}/warm,3.4/9.6/{$q$ test stages}/accent,9.6/11.9/{idle}/ink,11.9/15/{terminal}/accent}{
+ \filldraw[draw=\col,fill=\col!5] (\l,0) rectangle (\r,1);
+ \node[\col] at ({(\l+\r)/2},.5) {\txt};
+}
+\draw[->,ink] (3.4,-.7)--(3.4,-.04);
+\node[anchor=east,ink] at (3.32,-.6) {start $s_0$};
+\node[anchor=west,ink] at (0,1.42) {0};
+\node[anchor=east,ink] at (15,1.42) {$B$};
+\end{tikzpicture}
+\end{center}
+\formal{\src{Tag7/Separation}{53}{same} \sep \src{Tag7/Lattice}{86}{request\_main} \sep \src{Tag7/Helper}{69}{echoes} \sep \src{Tag7/EndGrid}{46}{final\_request} \sep \src{Tag7/Patterns}{80}{terminal\_low} \sep \src{Tag7/Patterns}{74}{terminal\_go}}
+
+
+\newpage
+\sect{First lanes after the report}\label{app:landing}
+We now compute the list whose value must be tuned in Section~\ref{sec:meter}. Put the short block at times $0,\ldots,B-1$. The terminal command $t$ of Section~\ref{sec:exit} is at offset 223 of the last slot, so $t+1=B-800$. Let $a_i=g(t+1-i)$ be the bits in reverse time, $a^+_i=a_{i+1}$. For $d\ge0$ set
+\[
+      P_d(a)=\bigoplus_{e\subseteq d}a_e=\Delta^dg(t+1),
+\]
+where $e\subseteq d$ means every set binary digit of $e$ is set in $d$. The equality follows by expanding $\Delta^d$ in powers of $S$ using the binary digits of $d$. This transform is its own inverse. In its square, for each $e\subseteq d$ the intermediate subindices occur an even number of times unless $e=d$.
+
+\lead{Before the helper.} For $0\le i<3071$, put $b_i=P_{i+1}(a^+)\xor\bit{i>0\text{ and } i\text{ even}}$. This is the first lane at $t$ by Section~\ref{sec:clock}, since $g(t)=0$. Form a list $A$ by appending
+\[
+                2-b_i-(i\bmod2)\quad\text{copies of }i\bmod2.
+\]
+Equation~\eqref{cell} gives this many cells after one eraser. The incoming cut one and the eraser per old cell give exactly the indicated lanes.
+
+\lead{A short calculation.} The first 3074 ages are determined by the terminal slot and the three slots before it. Of those three, only the nearest has a nonzero free vector, a one at 28. Substituting these bits gives
+\[
+\begin{gathered}
+  P_{3072}(a)=1,\qquad P_{3072}(a^+)=0,\\
+  |A|=2046,\qquad \bigoplus A=0,\qquad \bigoplus_{d=0}^{3071} P_d(a)=1.
+\end{gathered}
+\]
+For a short way to check the calculation, start with the age vector. For each binary place $2^j$ from 1 to 2048, XOR entry $i-2^j$ into entry $i$ whenever $i$ has that bit. Repeat with the shifted vector. Only indices through 3072 are needed.
+
+\lead{After the helper.} Let $f(v)$ be the parity of the number of rows $2\le j<N$ with $J_j+1\le4v$. For each cell $3071\le i<L$ append the bit
+\[
+             R_{i+1}=1\xor P_{i+1}(a)\xor
+               \bigl(((i+1)\bmod2)\, f(\lfloor(i+1)/4\rfloor)\bigr).
+\]
+Indeed $R_{3072}=0$, the lane after 3071 erasers. Consecutive bits differ by $P_{i+1}(a^+)\xor f(\lfloor(i+1)/4\rfloor)$ over cell $i$. This is its new padding parity by~\eqref{cell}. The second lane there is inverted by the helper and each skipped singleton toggles the first lane. All $J_j+1$ are divisible by four. At the exit $R_{L+1}=0$ by clock closure and even $N$.
+
+Thus the whole list is $A$ followed by $R_{3072},\ldots,R_L$, with global second lane zero. Its prefix before the output ends at $R_{J_1}$.
+\formal{\src{Tag7/Pascal}{26}{age\_pas} \sep \src{Tag7/Short}{39}{starts} \sep \src{Tag7/Short}{44}{short\_window} \sep \src{Tag7/FinalBand}{16}{landing\_pair} \sep \src{Tag7/Kill}{23}{kill}}
+
+
+\newpage
+\sect{Adjusting the clock lifetime}\label{app:tune}
+\lead{A fixed prefix.} Start with the $B$-periodic repetition of Appendix~\ref{app:block} without the column inversions. The first $B$ ages will stay fixed. Let $Y=V_0(A R_{3072}\cdots R_{B-1})$. We have
+\begin{equation}\label{residue}
+                          Y\equiv 2\pmod {12}.
+\end{equation}
+Indeed the last of these ages, at offset 225 of a terminal slot, is zero. The XOR of all $P_d(a)$ for $0\le d<B$ is this last bit. Every earlier column occurs an even number of times. On aligned groups of four the constant and the singleton corrections in $R_d$ have even weight. By Appendix~\ref{app:landing} the prefix has odd weight and length $B-1026\equiv2\bmod4$. Modulo 12 the scan adds three per one and subtracts three per zero. This proves~\eqref{residue}.
+
+\lead{Scale and closure.} In this and the next two appendices $r$ denotes a length. Choose
+\[
+ r=262144\,B\,4^l,\qquad m=64Br,\qquad L=m+510,\qquad K=\log_2(16m)
+\]
+with the least $l\ge0$ giving $m>Y+100000$. Then $K$ is even. For $Y\bmod24=2$ choose $c=452$, otherwise $c=481$. For ages $0\le i<m$ use the repeated block with the modification below. For ages $m+i$ use the same bit inverted exactly when $(224-i)\bmod512$ is $460,461$ or $c$. Extend with period $2m$. Thus $\Delta^m g$ is the indicator of those three columns. Applying $\Delta^{511}$ XORs a full period of 512 bits of odd weight. This proves $\Delta^{L+1}g=1$.
+
+\lead{Two adjustable fields.} Put $J=m/2-2r$. Take a word $X$ of length $r-B$. XOR the length-$r$ transform $P(0^B\,\neg X)$ into the ages starting at $J$, and its bitwise complement into the ages starting at $J+r$. The first $B$ bits of the first change are zero. Make the corresponding changes in the other half so that the column difference is preserved.
+
+For $B\le d<m$ the repeated background has $P_d=0$ by $\Delta^B$. All singletons have been crossed, so $R_d=1\xor P_d(a)$. With $G(a)=0\,1^{a-1}$ we obtain
+\begin{equation}\label{fields}
+                R_B\cdots R_{m-1}=1^{J}\,X\,G(m/2-r+B)\,X\,G(r).
+\end{equation}
+To see this, split a binary index into its block number in units of $r$ and its offset. The first changed block number, $J/r=m/(2r)-2$, has every bit set except the highest and lowest among the $\log_2(m/r)$ bits. The two changed blocks therefore contribute only at these two block numbers and their translates by $m/(2r)$. With low bit zero, inversion of the transform gives $0^B\,\neg X$. With low bit one, the two changes XOR to all ones, whose transform is a single initial one. Complementing gives~\eqref{fields}. The next appendix sets $X$ and includes the last 511 bits.
+\formal{\src{Tag7/Residue}{29}{segment\_stats} \sep \src{Tag7/Scale}{32}{sizing} \sep \src{Tag7/Fields}{156}{banner\_all} \sep \src{Tag7/Stream}{88}{closed} \sep \src{Tag7/Stream}{96}{periodic}}
+
+
+\newpage
+\sect{Hitting the exact value}\label{app:value}
+\lead{The fixed suffix.} Write $\eta_i=\bit{(224-i)\bmod512\in\{460,461,c\}}$. By the column difference in Appendix~\ref{app:tune}, the remaining bits $R_m,\ldots,R_{m+510}$ are $1\xor P_i(\eta)$ for $0\le i\le510$. The table gives a small certificate for the amount $\lambda$ needed at the start of this suffix.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$Y\bmod24$ & $c$ & $\lambda$ & Start & End\\\midrule
+2 & 452 & 27\,914 & 37\,622 & 65\,537\\
+14 & 481 & 3\,494 & 62\,042 & 65\,537\\
+\bottomrule
+\end{tabular}
+\end{center}
+Compute the transform by the binary-place procedure of Appendix~\ref{app:landing} through place 256. Starting at $65536-\lambda$, scan these 511 bits by Section~\ref{sec:meter}. At every zero the current $v$ satisfies $v\ge4$ and $\low(v-3)<65536$. Thus adding a multiple of 65536 to the start adds the same amount throughout the scan. As $4096\mid m$, it suffices to enter this suffix at $16m-\lambda$.
+
+\lead{Required gain.} The scan enters the first $X$ of~\eqref{fields} at $v=Y+3J$, an even number. From any even start, $G(a)$ adds $3a+6$ since its first zero adds nine. Put
+\[
+ n=(r-B)/2,\qquad s=2048B,\qquad
+ U=\frac{16m-\lambda-v-3(m/2+B)-12-12n}{12}.
+\]
+The two traversals of $X$ must add $12n+12U$ in total. The numerator is divisible by 24 since $16m\equiv16$, $Y+\lambda\equiv4$ modulo 24, $n$ is even and $8$ divides $J,m/2,B$. The scale gives $0\le U\le2m$, $n\ge8s$ and $sn\ge8m$. Indeed $Y+\lambda<m$, $J<m/2$, $B\le r/2$, and $n\ge r/4$.
+
+\lead{Choosing the bits.} Write $U=(s+1)b+c'$ with $0\le c'\le s$. Choose $0\le a<s$ with $v+6a\equiv s\pmod{2s}$. This is possible since 3 is invertible modulo $s$. Set $d=n-a-b-c'$. We have $b\le n/4$, hence $d\ge0$. Also $a+d$ is even by the parity of $U$. Use
+\[
+                    X=(11)^a(10)^b(01)^{c'}(11)^d .
+\]
+From an even input $z$, pairs $11,10,01$ add $6,12\low(z),12$ respectively. The $10$ operation preserves the low bit. During the first traversal the $10$ pairs therefore use $s$. The whole traversal adds a multiple of four. The intervening gap adds two modulo four, so on the second traversal the $10$ pairs use two. Adding gives $12n+12((s+1)b+c')$, as required.
+
+This proves $V_0=16m+1=2^K+1$. The prefix before the output has value at most $Y<m<3+2^{K-1}$, since $J_1<B$ and every scan step increases the value. This is the other estimate used in Section~\ref{sec:meter}.
+\formal{\src{Tag7/Ending}{85}{ending\_certificate} \sep \src{Tag7/Bridge}{96}{double\_gain} \sep \src{Tag7/Gain}{113}{tune} \sep \src{Tag7/Calibration}{69}{Realized.targetValue}}
+
+
+\newpage
+\sect{Why only one copy runs the program}\label{app:period}
+Start at phase $s_0=4\cdot 2U_N\cdot1024$, immediately after the four defect stages. The test stages and terminal slot up to the reporting boundary use the short block exactly as in Appendices~\ref{app:windows}--\ref{app:block}. All their delayed taps miss the modification in Appendix~\ref{app:tune}. On termination Appendices~\ref{app:landing}--\ref{app:value} apply. On continuation the terminal slot returns every exponent unchanged. Consider any one of these exponents, $x\ge16$, at time $B$.
+
+\lead{The effect of a defect.} Without inversion of the three columns, a defect adds four on its own tail. At the next three delayed copies, at distances $U_j,2U_j,3U_j$ in slots, it costs two each for row $j$. This gives $-2$ per stage by Appendix~\ref{app:windows}. Inverting the columns reverses all the signs, giving $+2$. The four stages are isolated because the largest delay is less than half a stage. Every intervening slot boundary stays at least at 12 if the initial and final levels are at least 16.
+
+\lead{Ordinary blocks.} In forward time use the following intervals, before accounting for the modification. A block includes its four defect stages first.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Interval & Columns at the defects & Change per block\\\midrule
+$[B,B+m)$ & Inverted & $+8$\\
+$[B+m,2m+B)$ & Unchanged & $-8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The inversion actually switches 799 commands before each indicated boundary, at offset 225 of a terminal slot, by the reverse indexing. Only tail columns change, and none of the defects or their delayed copies straddles a switch. Ordinary tails balance even with different inversion bits at the taps. So long as the level after the four stages is at least 20, every test fails and the terminal slot also returns unchanged.
+
+\lead{The modified interval.} In each half with origin $o=B$ or $B+m$, set $z=o+m/2$. The two length-$r$ changes occupy $[z-799,z+2r-799)$. In corresponding positions of its two halves, $g$ is complementary because $B\mid r$. This holds also for each delayed tap. For a tap preceding the interval, use the unchanged first $B$ bits of the first change in reverse time. In forward time these are the last $B$ bits, so taps after the interval resume the original pattern immediately. Since $r$ is even, corresponding signed increments cancel. Thus $[z-B,z+2r)$ has the net change of one ordinary block, with $B-799$ commands before and 799 after the cancelling pair.
+
+The entering level for this longer block in either half is at least $16+8((m/2-2r)/B-1)$, which exceeds $2(B+2r)+2$ by $m=64Br$. No command costs more than two, so all checks are strong. Each half now contains $(m-2r)/B$ effective blocks. At $2m$, one block short of a full descent, the level is $x+8$. Every intervening test therefore took place at level at least 20. The last four defect stages restore $x$ at $2m+s_0$. Periodicity restores the cut and all paddings. This proves Lemma~\ref{schedule}.
+\formal{\src{Tag7/Drift}{35}{slopes} \sep \src{Tag7/Exception}{29}{special\_total} \sep \src{Tag7/Traverse}{37}{mountain} \sep \src{Tag7/Return}{41}{recycle}}
+
+
+\newpage
+\section*{\color{ink}Guide to the formal proofs}
+\addcontentsline{toc}{section}{Guide to the formal proofs}
+The links below lead to the relevant declarations. For the complete statement, the \blob{Challenge.lean}{challenge file} gives the targets separately from the proofs. The \blob{Solution.lean}{solution file} imports the proofs. No placeholder is used in the proof of Theorem~\ref{main} or in the timing results.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Question & Entry points in Lean\\\midrule
+What is a step and what can be seen? & \src{Tag7/Statement}{29}{step} \sep \src{Tag7/Statement}{101}{observe} \sep \src{Tag7/Statement}{105}{FirstReport}\\
+What happens at each literal time? & \src{Tag7/Safety}{97}{command} \sep \src{Tag7/Replay}{139}{sound}\\
+When does the short word report? & \src{Examples/SevenTimes}{195}{report\_time} \sep \src{Examples/SevenTimes}{208}{halt\_time}\\
+When does it repeat in silence? & \src{Examples/SevenFrames}{182}{cycle} \sep \src{Examples/SevenFrames}{191}{diverges}\\
+How is the clock built? & \src{Tag7/Book}{108}{buildWindow} \sep \src{Tag7/Calibration}{37}{tuning}\\
+How does an edge become a queue run? & \src{Tag7/Lower}{41}{advance} \sep \src{Tag7/Lower}{50}{final}\\
+How does a function get one template? & \src{Tag7/Evaluator}{21}{evaluate} \sep \src{Tag7}{27}{seven\_symbols}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lead{Historical comparison.} The repeated observations in Section~\ref{sec:answer} can be checked on the first word from \href{\repo/blob/0808285742af381fbeb5801b26ba3aab377c4de7/lean/Smoke.lean}{\texttt{Tag13.Smoke.identityWord}}. Use the table and decoder of~\cite{tag13} for that word. Count observations starting at time zero and advance one deletion at a time through the singleton. The first two hits and the count of 30 are a finite calculation with the earlier system.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{2pt}
+\bibitem{cm} J. Cocke and M. Minsky. \href{https://doi.org/10.1145/321203.321206}{Universality of tag systems with $P=2$}. \emph{J.~ACM} 11(1), 15--20, 1964.
+\bibitem{dm10} L. De Mol. \href{https://doi.org/10.3233/FI-2010-257}{Solvability of the halting and reachability problem for binary 2-tag systems}. \emph{Fundamenta Informaticae} 99(4), 435--471, 2010. \href{https://www.logica.ugent.be/sites/default/files/publications/FI_Solv.pdf}{Author's manuscript}, Definition~1 and footnote~1.
+\bibitem{ut} L. de Ferrière. \href{https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2}{A universal six-symbol 2-tag system with cycle detection}. Revision \texttt{036871664d88}, 2026.
+\bibitem{cap} T. Cappallo. \href{https://hexagonmath.org/2612.00127v2}{Universal function evaluation by a 15-symbol 2-tag system}. Hexagon 2612.00127v2, 2026. \href{https://aixiv.online/abs/2612.00813}{aiXiv:2612.00813}.
+\bibitem{tag13} N. Miropolskiy. \blob{papers/natural-halting/v1/Tag13.pdf}{A 13-symbol 2-tag system for universal function evaluation with natural halting}. Version~1, \href{https://hexagonmath.org/abs/2612.08563v1}{Hexagon 2612.08563v1}, 2026.
+\bibitem{twelve} N. Miropolskiy. \blob{experiments/tag12/README.md}{Tag12. A twelve-symbol intermediate construction}. \blob{experiments/tag12/proof.md}{Proof and examples}, 2026.
+\bibitem{ten} N. Miropolskiy. \blob{papers/natural-halting/v2/Tag10.pdf}{A 10-symbol 2-tag system for universal function evaluation with natural halting}. Version~2, \href{https://hexagonmath.org/abs/2612.08563v2}{Hexagon 2612.08563v2}, 2026.
+\bibitem{nine} N. Miropolskiy. \href{\repo/blob/1007d7eb0bf0219979a795e9113d85ab0069398e/papers/tag9/v1/Tag9.pdf}{Nine symbols suffice for universal 2-tag evaluation with natural halting}. Research draft, 2026.
+\bibitem{eight} N. Miropolskiy. \href{\oldpaper}{Eight symbols suffice for universal 2-tag evaluation with natural halting}. Version~3, \href{https://hexagonmath.org/abs/2612.08563v3}{Hexagon 2612.08563v3}, \href{\oldpaper}{aiXiv 2612.11085v1}, 2026.
+\bibitem{lean} L. de Moura and S. Ullrich. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{The Lean 4 theorem prover and programming language}. \emph{Automated Deduction---CADE 28}, 625--635, 2021.
+\end{thebibliography}
+\endgroup
+\end{document}

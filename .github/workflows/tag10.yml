@@ -1,4 +1,4 @@
-name: Tag8, Tag9 and Tag10 proofs
+name: Tag7, Tag8, Tag9 and Tag10 proofs
 on:
   pull_request:
     branches: [main]
@@ -40,6 +40,8 @@ jobs:
         run: python3 scripts/check_comparator.py
       - name: Build the full project including examples
         run: lake build
+      - name: Check the seven Tag7 rules, four inputs and complete traces in Python and Lean
+        run: python3 scripts/check_tag7.py --lean
       - name: Check the seven Tag8 words and one complete trace in Lean
         run: python3 scripts/check_tag8.py --lean
       - name: Compare all seven compact templates with Lean

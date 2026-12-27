@@ -1,0 +1,83 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,xcolor,fancyhdr}
+\usepackage[a4paper,top=22mm,bottom=22mm,left=24mm,right=24mm,headheight=16pt,headsep=14pt]{geometry}
+\usepackage{hyperref}
+\DisableLigatures{encoding=T1,family=lmtt}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\definecolor{ink}{HTML}{103F57}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{warm}{HTML}{9F401B}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,
+ pdfauthor={Nikita Miropolskiy},
+ pdftitle={When does the 20-cell example report?},
+ pdfsubject={Supplement to Seven symbols suffice for universal 2-tag evaluation with natural halting}}
+\newcommand{\code}[2]{\href{https://github.com/nikat/minimal-universal-computing-system/blob/0d33f7d8b0a603f932b3a4ff88e70301bbe3ebf5/lean/Examples/SevenChecks.lean\#L#1}{\texttt{#2}}}
+\newcommand{\paper}[2]{\href{https://aixiv.online/pdf/2612.11085v2\#page=#1}{#2}}
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\ww}[1]{\mathtt{#1}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\hit}[1]{\textcolor{accent}{\boldmath$#1$}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{ink}\small\sffamily SEVEN-SYMBOL 2-TAG EVALUATION\quad$\cdot$\quad SUPPLEMENT}
+\fancyhead[R]{\color{ink}\small\sffamily Nikita Miropolskiy}
+\fancyfoot[L]{\color{ink}\small\sffamily \paper{1}{aiXiv 2612.11085v2}\quad$\cdot$\quad \href{https://hexagonmath.org/abs/2612.08563}{Hexagon 2612.08563}}
+\fancyfoot[R]{\color{ink}\small\sffamily 27 December 2026}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink}When does the 20-cell example report?\par}
+\heading{One value and one reporting time \hfill\paper{2}{\S\,2}}
+Suppose the correct result is $v$ and the run halts at step $T$. Record a pair $(t,y)$ in $\R$ each time the decoder reports $y$, testing every word from $t=0$ to $t=T$. Both conventions require a report strictly before the halt.
+\[
+\begin{array}{@{}ll@{}}
+\text{Agreement} &
+  \R\subseteq\{0,\ldots,T\}\times\{v\}
+  \quad\text{and}\quad
+  \R\cap(\{0,\ldots,T-1\}\times\{v\})\ne\varnothing\\[3pt]
+\text{Exactly one report} & \R=\{(\tau,v)\}\quad\text{for some }\tau<T .
+\end{array}
+\]
+If the only reports are two occurrences of $v$ at different times, agreement holds and uniqueness fails. The seven-symbol decoder requires a two-letter prefix, so it is silent on the final singleton.
+
+\heading{Every command boundary for $n=0$ \hfill\paper{6}{\S\,6}}
+Set $s=16^h$. Each command consists of three sweeps. The first twelve rows give the queue at the start of each command, after $k$ sweeps. The last row marks the start of the final reduction to $\ww b$. The middle block is $W^{2^{j+4h}}$ or its first image. The scan lists every positive count of $\ww a$ closed by $\ww D$. It discards the unfinished count.
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}rrrrll@{}}
+\toprule
+$k$ & Pair deletions & $j$ & Front & Closed counts & Decoder\\
+\midrule
+$0$ & $0$ & $6$ & $\ww{zz}$ & $[320s,20,20]$ & Wrong prefix\\
+$3$ & $464+512s$ & $5$ & $\ww{zz}$ & $[40]$ & Wrong prefix\\
+\hit{6} & \hit{962+944s} & \hit{5} & \hit{\ww{zD}} & \hit{[160s,10,10]} & \hit{\nu_2(h+2)}\\
+$9$ & $1383+1200s$ & $4$ & $\ww{zD}$ & $[5]$ & Too few counts\\
+$12$ & $1776+1252s$ & $2$ & $\ww{zz}$ & $[20s]$ & Wrong prefix\\
+$15$ & $2138+1322s$ & $3$ & $\ww{ez}$ & $[\,]$ & Wrong prefix\\
+$18$ & $2498+1462s$ & $5$ & $\ww{ez}$ & $[160s]$ & Wrong prefix\\
+$21$ & $2746+2022s$ & $6$ & $\ww{ez}$ & $[\,]$ & Wrong prefix\\
+$24$ & $2898+2230s$ & $4$ & $\ww{ez}$ & $[80s]$ & Wrong prefix\\
+$27$ & $2980+2358s$ & $3$ & $\ww{ez}$ & $[\,]$ & Wrong prefix\\
+$30$ & $3029+2498s$ & $5$ & $\ww{ez}$ & $[\,]$ & Wrong prefix\\
+$33$ & $3046+3058s$ & $6$ & $\ww{ez}$ & $[\,]$ & Wrong prefix\\
+\midrule
+$36$ & $3062+3266s$ & $4$ & $\ww{ea}$ & $[\,]$ & Data only\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\textbf{\color{accent}Why only $k=6$?} None of these queues contains $\ww d$ or $\ww G$. Both $k=6$ and $k=9$ have prefix $\ww{zD}$, but the decoder requires the leading count $5\cdot 2^{5+4H}$ followed by at least two tens. At $k=6$, $160s=5\cdot 2^{5+4h}$ gives $H=h$. At $k=9$ there is just one count. \paper{5}{Lemma 2} excludes reports strictly inside every command.
+
+Among all 37 sweep boundaries the minimum exponent is $2+4h$, attained precisely at $k=12,13$. After $k=36$ no $\ww D$ remains or can be produced. The remaining $176s-6$ deletions give a halt at $3056+3442s$.
+
+\textbf{\color{ink}Two substitutions.} For $h=0$ the decoder reports $1$ at step $1906$ and the queue halts at step $6498$. For $h=126$ the only report is $\nu_2(128)=7$ at step $962+944\cdot 2^{504}$. The table computes this time without expanding the queue.
+
+\smallskip
+{\small\sffamily\textcolor{accent}{Lean 4}\quad
+\code{97}{table}\quad\code{116}{coverage}\quad\code{119}{candidates}\quad
+\code{125}{exact\_row}\quad\code{165}{low\_points}\quad\code{171}{data\_only}\par}
+\end{document}

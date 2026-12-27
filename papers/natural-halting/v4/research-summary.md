@@ -1,0 +1,15 @@
+**Seven symbols (aiXiv v2).** Nikita Miropolskiy directed the search for a smaller alphabet. Codex developed the seven-symbol construction, its Lean proofs and the experiments in this revision. The key change is to test the same register block at two different times. A shared helper conveys the result to other registers. This removes the second copy of each register used in the eight-symbol construction. The clock now obeys different local equations, so the earlier lower bound for those equations still holds.
+
+The proof checks every pair deletion. One argument rules out reports inside every three-sweep command, even during erasure. A separate 20-cell example makes the decoder easy to inspect. Lean and Python agree on four literal runs. Lean also proves the exact reporting and halting times for every input to template zero, including input 126, which reports 7. The proof revision cited in Section 17 is 1eb0ce66c696d3f5f51b13a72a957394ff1ceb58.
+
+**Earlier search through aiXiv v1 (eight symbols).**
+
+I kept asking the AI to get the alphabet down by another letter. Whenever we had a working system, I asked it to try several ideas, compare candidate tables and look for a smaller one. The sequence was 13, 12, 10, 9 and finally 8 symbols. My role was to set that goal and keep pushing the search. I used OpenAI ChatGPT and Codex. The AI found the eight-symbol construction.
+
+The deletion number stayed at two throughout. The stopping rule also stayed the same. The queue halts when fewer than two letters remain. The first two systems allowed the decoder to report the same answer more than once. Starting with ten symbols, each terminating run gives exactly one report, even when the decoder inspects the queue after every deletion.
+
+One way to see why trying different ideas mattered is to look at the step from nine to eight. A search tried merging letters in the nine-symbol table, retaining the erasing rule and choosing a mapped production from each merged class. None of the 121,846 choices passed all 18 local tests. The search only ruled out those choices under those tests.
+
+The successful design used extra space in the queue to save a letter. It stored each register twice. Testing a register for zero can shift the alignment of the clock. The two copies sit at distances $4u$ and $u$ from the end of the clock. Testing the second copy $3u$ commands later makes the two shifts arrive at the end together and cancel. Between the tests the first shift can control an update to another register. This let the construction dispense with a delay letter.
+
+Codex developed the general proof in Lean, wrote the manuscript and proved a lower bound for the particular clock and data equations used here. Other constructions could still use fewer symbols. Lean and Python generated the same seven compact examples. C++ and Python agreed on six halts and one exact return without a report. For one input the Lean kernel checked all 10,014 pair deletions, including the unique report at step 6,529.
