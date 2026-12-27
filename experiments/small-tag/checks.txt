@@ -1,0 +1,18 @@
+scout 2 a/baaabaaabaa bab 412 326 a
+scout 3 a/caa/cabab baca 4093 312 a
+scout 4 -/b/cd/cbdb daba 377 51 b
+scout 6 e/afdee/badcf/ade/ea/afbbd fac 3424 282 e
+120 ranked singleton witnesses replayed literally
+7680 two-sweep identities replayed literally
+all finite binary control words up to length 9, 32 suffix lengths, r = 3 and 5
+3120 small r = 3 decisions agree with macro orbits
+223 singleton runs with every literal observation checked
+42 arithmetic witness lifts up to output 100
+C++ literal log agrees on answers, report times and halt times
+r = 5, y = 1, x = 1..3000, 500 macros {'halt': 336, 'cap': 2664}
+longest terminating witness (macros, x, steps) (210, 2479, 95357259)
+x = 1 y = 1 halt macros 3 peak boundary length 8
+x = 3 y = 1 halt macros 6 peak boundary length 32
+x = 5 y = 1 cap macros 1000 peak boundary length 839009326924094528486463930630569944066825939241060517575952
+x = 15 y = 1 halt macros 24 peak boundary length 656
+x = 2479 y = 1 halt macros 210 peak boundary length 10017376

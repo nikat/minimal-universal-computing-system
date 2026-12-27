@@ -1,0 +1,8 @@
+300 literal multiplications, decoder checked at every step
+1 1 value 1 report 10 halt 16 final b peak 10
+3 7 value 21 report 121 halt 219 final b peak 101
+8 13 value 104 report 1469 halt 1911 final b peak 820
+14 301 value 4214 report 89786 halt 107244 final b peak 50356
+18 123 value 2214 report 812138 halt 821240 final b peak 786924
+1023 programmed lane sequences checked, including the empty one
+100 increment and copy identities checked

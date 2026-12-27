@@ -1,0 +1,5 @@
+1296 literal runs over 36 binary morphisms checked, including k=0
+Fibonacci substitution 1 symbols 2 steps 6 final b
+Fibonacci substitution 3 symbols 5 steps 23 final b
+Fibonacci substitution 8 symbols 55 steps 452 final b
+Fibonacci substitution 16 symbols 2584 steps 74882 final b

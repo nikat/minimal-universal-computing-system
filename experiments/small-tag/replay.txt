@@ -1,0 +1,6 @@
+1 1 report 0 at 12 steps 17 peak 8 length 1 final d
+3 125 report 5 at 2494 steps 2685 peak 1024 length 1 final d
+15 193 report 2 at 29534 steps 29557 peak 6800 length 1 final d
+15 1985 report 5 at 273302 steps 273493 peak 64144 length 1 final d
+2479 1 report 0 at 95357254 steps 95357259 peak 10017376 length 1 final d
+2 5 steps 100000000 peak 67108863 length 67108863
