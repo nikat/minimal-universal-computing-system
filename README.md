@@ -4,51 +4,61 @@
 
 Research by **Nikita Miropolskiy** on small universal machines.
 
-[Publications](papers/README.md) · [Lean proofs](lean/README.md) · [Experiments](experiments/tag10/README.md) · [По-русски](experiments/tag10/README.ru.md)
+[Publications](papers/README.md) · [Lean proofs](lean/README.md) · [Experiments](experiments/tag8/README.md) · [По-русски](experiments/tag8/README.ru.md)
 
-## A 10-symbol 2-tag system for universal function evaluation with natural halting
+## Eight symbols suffice for universal 2-tag evaluation with natural halting
 
-**Version 2 · 26 December 2026** · [PDF](papers/natural-halting/v2/Tag10.pdf) · [LaTeX](papers/natural-halting/v2/main.tex) · [Version history](papers/natural-halting/README.md)
+**Version 3 · Draft for review · 27 December 2026** · [PDF](papers/natural-halting/v3/Tag8.pdf) · [LaTeX](papers/natural-halting/v3/main.tex) · [Paper and proof map](papers/natural-halting/v3/README.md) · [Version history](papers/natural-halting/README.md)
 
-The same ten productions work for every input program. Each step removes the first two letters and appends the production of the first. If the program returns a number, a fixed decoder reads it from exactly one word. The queue later halts at the single letter `e`. If the program runs forever, the decoder stays silent.
+[`Tag8.eight_symbols`](Solution.lean#L65) proves that one fixed 2-tag table evaluates **every partial recursive function of finite arity**. Each function has one finite input template for all its arguments. Each step deletes the first pair of letters and appends the production of the first. A fixed decoder sees only the current word. It reports a defined value exactly once, then the queue halts at the single letter `b`. On an undefined input the run continues forever in silence.
 
-This improves [Cappallo's upper bound](https://hexagonmath.org/2612.00127v2) from 15 letters to 10. The paper also proves that two restricted classes of three-sweep constructions require ten letters. The unrestricted minimum remains open.
+The proof compiles all six schemes of partial recursion, including unbounded search. [Tag8.numbering](lean/Tag8/Consequences.lean#L16) gives one template for every program number and argument of a jointly partial recursive evaluator. [Tag8.halting_reduction](lean/Tag8/Consequences.lean#L78) reduces each partial recursive domain to ordinary halting by length.
+
+The [previous version](papers/natural-halting/v2/README.md) used ten letters. In version 3 each register has two copies. A delayed zero test on the second copy cancels the first test’s change in alignment at the end of the clock. [`Tag8.local_minimum`](Solution.lean#L78) proves **eight letters are necessary for these [clock and data identities](lean/Tag8/Local/Statement.lean#L25)**. The unrestricted minimum remains open.
 
 | Construction | Manuscript or notes | Formal proof |
 | --- | --- | --- |
-| **Tag10** | [Version 2](papers/natural-halting/v2/README.md) | [Lean 4.37.1](Solution.lean) · [Proof guide](lean/Tag10/README.md) |
+| **Tag8** | [Version 3](papers/natural-halting/v3/README.md) · [PDF](papers/natural-halting/v3/Tag8.pdf) | [Lean 4.37.1](Solution.lean#L65) · [Proof guide](lean/Tag8/README.md) |
+| **Tag9** | [Intermediate construction](experiments/tag9/README.md) | [Lean 4.37.1](Solution.lean#L47) · [Proof guide](lean/Tag9/README.md) |
+| **Tag10** | [Version 2](papers/natural-halting/v2/README.md) | [Lean 4.37.1](Solution.lean#L19) · [Proof guide](lean/Tag10/README.md) |
 | Tag12 | [Intermediate construction](experiments/tag12/proof.md) | [Lean 4.19.0](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag12) |
 | Tag13 | [Version 1](papers/natural-halting/v1/Tag13.pdf) · [Hexagon 2612.08563v1](https://hexagonmath.org/2612.08563v1) | [Lean 4.19.0](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag13) |
 
-## Verify Tag10
+## Verify Tag8, Tag9 and Tag10
 
 [Statement](Challenge.lean) · [Solution](Solution.lean) · [Examples](lean/Examples.lean) · [Comparator](comparator.json) · [Palomar metadata](formalization.yaml)
 
-Lean verifies the ten-letter alphabet and the simulation of every standard deterministic counter machine, including the unique report, subsequent halt and silent divergence. The paper uses the classical existence of a universal counter-machine interpreter. That existence result and the lower bounds lie outside the formal proof.
+Comparator checks the eight- and nine-letter universality theorems, the [restricted eight-letter lower bound](Solution.lean#L78) and the ten-letter alphabet, encoder and simulation of every standard deterministic counter machine. All three proofs account for every individual pair deletion.
 
 Install [elan](https://lean-lang.org/install/) and run the following at the repository root. The project uses only Lean 4.37.1 and its standard library.
 
 ```sh
 lake build
+python3 scripts/check_tag8.py --compact --lean
+python3 scripts/check_tag9_seeds.py
 ```
 
-The three expected `sorry` warnings mark the declarations in the independent Challenge. The solution supplies the encoder and both proofs. To compare the declarations and replay the proof with Lean, NanoDa and con-ron on Linux with bubblewrap, run
+The six expected `sorry` warnings mark the declarations in the independent Challenge. The solution supplies the Tag10 encoder and all five proofs. The Tag8 check compares [seven compact words](experiments/tag8/README.md#compact-clocks) with Python. The [Lean kernel verifies](lean/Examples/Tag8.lean) that `one` reports 1 at step 6,529 and halts at step 10,014. The same [16-cell clock](lean/Examples/Compact.lean) gives an exact silent cycle on `loop`. The Tag9 check compares nine queues generated by Lean with the [archived words](experiments/tag9/examples) and replays two runs. Use `python3 scripts/check_tag9_seeds.py --extended` for all seven complete Tag9 traces.
+
+To compare the declarations and replay the proofs with Lean, NanoDa and con-ron on Linux with bubblewrap, run
 
 ```sh
 python3 scripts/check_comparator.py
 ```
 
-The [verification guide](lean/README.md) explains the checks and how to reproduce the earlier Lean revision cited by the paper.
+The [verification guide](lean/README.md) explains the checks and how to reproduce the earlier Lean revision cited by version 2.
 
 ## Run the experiments
 
-With Python 3.10 or newer, run two examples by literal pair deletion.
+With Python 3.10 or newer and a C++17 compiler, replay six compact Tag8 halts and one complete cycle. The Tag9 and Tag10 examples below use Python alone.
 
 ```sh
+python3 scripts/check_tag8.py --compact
+python3 experiments/tag9/verify.py --literal one zero
 python3 experiments/tag10/verify.py --literal return1 plus
 ```
 
-See [Tag10](experiments/tag10/README.md) for the full table, inputs and independent encoder checks, and [Tag12](experiments/tag12/README.md) for the earlier construction.
+The [archived runs](experiments/tag8/README.md#archived-schedules) remain reproducible. Use `python3 scripts/check_tag8.py` for the models and the original 23,614,571 steps of `one`, `--lean` for its Lean replay or `--extended` for the full logs. Both sets of examples use shorter schedules than the general proof. See also the [Tag9](experiments/tag9/README.md), [Tag10](experiments/tag10/README.md) and [Tag12](experiments/tag12/README.md) examples.
 
 ## Credits and license
 

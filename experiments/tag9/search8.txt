@@ -1,0 +1,4 @@
+Eight-letter D variant: all 8 clock images OK
+Two-pulse reset cases: 76032 OK
+Partitions by size 1..8: [1, 255, 3025, 7770, 6951, 2646, 462, 36]
+Mapped choices (empty rule retained): 121846 tests 18 matches 0

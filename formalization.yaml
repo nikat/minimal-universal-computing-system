@@ -1,25 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: "v0.4"
 
 project:
-  name: "A ten-symbol 2-tag system simulating deterministic counter machines"
+  name: "Universal evaluation by an eight-symbol 2-tag system and a sharp bound for its local identities"
   description: >-
-    One fixed production table on ten letters simulates every finite deterministic
-    counter machine with zero tests and legal unit updates. A total encoder maps
-    the program, initial registers and chosen output register to a finite word.
-    If the machine halts with value y, a fixed decoder sees y at exactly one
-    step and the queue later halts on the single letter e. If the machine
-    never halts, the queue runs forever and the decoder stays silent.
-    The proof accounts for every deletion of a pair, including steps between
-    simulated instructions.
+    One fixed eight-letter 2-tag system evaluates every partial recursive
+    function of finite arity. Each function has one finite template for all
+    inputs. A fixed decoder sees just the current word. It reports a defined
+    value exactly once and the queue halts strictly later at the singleton b.
+    Undefined inputs run forever in silence. The proof accounts for every
+    deletion of a pair. A second theorem shows that the specified local
+    clock and data identities require eight letters, even with unbounded
+    production lengths. The project also proves nine-letter universality
+    and a ten-letter simulation of standard deterministic counter machines.
   authors: ["Nikita Miropolskiy"]
   responsible_maintainers: ["Nikita Miropolskiy"]
   license: "CC-BY-4.0"
+
+repository:
+  role: substantive-development
 
 classification:
   arxiv: ["cs.FL", "cs.LO"]
   msc2020: ["68Q04", "68Q45"]
 
 sources:
+  - title: "Eight symbols suffice for universal 2-tag evaluation with natural halting"
+    type: paper
+    authors: ["Nikita Miropolskiy"]
+    id: "https://github.com/nikat/minimal-universal-computing-system/blob/157fde75e54bd8d83a4aa394de6a1fa44d32b433/papers/natural-halting/v3/Tag8.pdf"
+    location: "Version 3, Theorem 1 in sections 1–15 and Theorem 11 in sections 16–17"
+    relationship: formalizes
+    note: >-
+      Draft for review. The manuscript gives the general construction and
+      the lower bound. Section 18 also gives compact initial words, with
+      exact literal reporting and halting times for the smallest example
+      certified by the Lean kernel.
+  - title: "Eight symbols suffice for universal 2-tag evaluation with natural halting"
+    type: paper
+    authors: ["Nikita Miropolskiy"]
+    id: "https://github.com/nikat/minimal-universal-computing-system/blob/7f617e5bd83e2cbeddd5f2865e7bf3d23722c925/papers/tag8/v1/Tag8.pdf"
+    location: "Tag8 research draft, table, paired clock construction and section 13"
+    relationship: adapts
+    note: >-
+      The eight productions and decoder are unchanged. Version 3 uses a
+      different control schedule and proves the restricted minimum modulo 13.
+  - title: "Nine symbols suffice for universal 2-tag evaluation with natural halting"
+    type: paper
+    authors: ["Nikita Miropolskiy"]
+    id: "https://github.com/nikat/minimal-universal-computing-system/blob/1007d7eb0bf0219979a795e9113d85ab0069398e/papers/tag9/v1/Tag9.pdf"
+    location: "Nine-letter research draft, sections 1 and 8–9"
+    relationship: adapts
+    note: >-
+      The nine-letter system is an intermediate construction. Its full Lean
+      proof covers all finite arities and shares the source compiler,
+      reversible history, packing and gate passes with Tag8.
   - title: "A 10-symbol 2-tag system for universal function evaluation with natural halting"
     type: paper
     authors: ["Nikita Miropolskiy"]
@@ -36,11 +71,17 @@ sources:
     note: "Reversible history and binary differences provide the mathematical background."
 
 related_formalizations:
+  - id: "https://github.com/nikat/minimal-universal-computing-system/blob/7f617e5bd83e2cbeddd5f2865e7bf3d23722c925/lean/Tag8/Cells.lean"
+    relationship: builds-on
+    note: "The local cell calculations in the research branch are integrated with the Tag8 statement, literal execution and general compiler."
+  - id: "https://github.com/nikat/minimal-universal-computing-system/blob/1007d7eb0bf0219979a795e9113d85ab0069398e/lean/Tag9/Cells.lean"
+    relationship: builds-on
+    note: "The draft's local cell identities are adapted to the shared statement and used in the full simulation."
   - id: "https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag10"
     relationship: builds-on
     note: >-
-      Port of the author's Lean 4.19 queue proof with a new local proof of the
-      source-machine reduction and an explicit finite transition interface.
+      The earlier Tag10 queue arguments underlie the later developments.
+      Tag9 changes the data tiles, parity behavior, packing and erasure.
   - id: "https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean"
     relationship: other
     note: >-
@@ -50,13 +91,46 @@ related_formalizations:
 
 status:
   scope: >-
-    Exact simulation for every machine satisfying Machine.Standard, including
-    the initial halt case and divergence. The existence of a universal register
-    interpreter, computability in a chosen numbering, and the restricted
-    lower bounds are outside this claim.
+    Tag8 and Tag9 prove evaluation of all functions generated by zero, successor,
+    projections, composition, primitive recursion and unbounded minimization.
+    The binary specialization requires only that joint evaluation be partial
+    recursive. The proof includes a reduction of every such domain to halting.
+    Tag8 also attains and proves a minimum of eight letters given an
+    erasing rule, eight clock equations and four data equations with a
+    nonempty data word. The unrestricted alphabet minimum remains open.
+    Tag10 proves exact simulation for each standard counter machine.
+    There is no formal construction of an acceptable numbering or comparison
+    with other computability libraries. The six intentional placeholders
+    in Challenge.lean are excluded from the proof counts below.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: Tag8.eight_symbols
+      file: Solution.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+    - declaration: Tag8.local_minimum
+      file: Solution.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+    - declaration: Tag9.nine_symbols
+      file: Solution.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+    - declaration: Tag10.alphabet_size
+      file: lean/Tag10/Seed.lean
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: comparator.json
+    - declaration: Tag10.simulation
+      file: Solution.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
 
 automation:
   methods:
@@ -68,37 +142,165 @@ automation:
         including the local simulation proof, with Lean, Lake and Comparator.
         Tactics include induction, simp, decide and omega.
       prompting_notes: >-
-        The author directed the search for small tag systems, the formal proof
-        of Tag10 and preparation of a self-contained Palomar project.
+        The author directed the search for small tag systems and requested
+        a general Lean proof for the nine-symbol construction, with no
+        vendored sources, alongside the self-contained Tag10 proof.
+        The author then requested an update of pull request 1 based on
+        the research/tag8 branch, shorter literal runs and a single
+        eight-letter manuscript for version 3.
   notes: >-
     The original project credits GPT 6.3 Astra. Codex assisted with this port,
     the new machine interface and proofs, the statement and the verification
-    setup. The author is responsible for the mathematical claims.
+    setup. Codex also developed the Tag9 proof, including compilation of
+    partial recursion, and tested the combined project. For Tag8, Codex
+    adapted the research examples, developed the general proof and the
+    finite-field lower bound, and prepared the version 3 manuscript and
+    verification checks. Codex used finite searches for short clocks
+    and verified the resulting templates and their branches in Lean.
 
 fidelity:
   divergences: >-
-    The source uses a finite table of guarded transitions with parallel unit
-    updates. The proof uses a fresh history construction and may produce
-    different initial words from the earlier compiler. The ten productions,
-    decoder and required observations agree with the paper. Only the
-    counter-machine part of the universality argument is claimed.
+    Version 3 and the Tag8 proof use 256 pairs per slot. The original
+    Python model uses 64 and the small archived runs use 16. These share
+    the table and decoder. The proof of Theorem 11 covers the specified
+    identities with no bound on word lengths. It specialises the more
+    general alignment argument from the research draft. The binary
+    reachability result cited in section 19 is external.
+    The compact clocks in section 18 use the same table and input format.
+    Their gaps and initial exponents are specialised to four small programs.
+    Their correctness does not rely on the search used to find them.
+    For both Tag8 and Tag9 the two-input corollary assumes a jointly partial
+    recursive graph. The formal results underlying Corollary 10 are the
+    domain reduction and the bounded halting test. Their interpretation in
+    terms of computably enumerable sets is in the text. Tag10 uses
+    its own reversible history construction and may produce different
+    starting words from the original version 2 compiler.
 
 review:
   status: self-assessed
   reviewers: []
   notes: >-
-    The table, decoder, hypotheses and output conditions were checked against
-    the paper in preparing the submission. No independent review is claimed.
+    Lean and Python generated the same seven compact Tag8 words. C++
+    and Python agreed on six terminating runs and the exact silent
+    return of "loop". The kernel checked the literal trace of "one"
+    through step 10014. The longer archived runs remain separate tests.
+    Lean also reproduced nine Tag9 words and seven full traces.
+    No independent mathematical review is claimed.
 
 alignment:
-  namespace: Tag10
+  namespace: Tag8
   statements:
-    - source: "Section 1, alphabet of the displayed table"
+    - source: "Version 3, Theorem 1 and sections 1–15"
+      lean: Tag8.eight_symbols
+      module: Solution
+      status: proved
+      note: "The eight letters are distinct and exhaustive. A single finite template gives both equivalences on every input."
+    - source: "Version 3, section 11, existence of the sweeps"
+      lean: Tag8.Ends.emits
+      module: Tag8.Physical
+      status: proved
+      note: "The final clock cell supplies an earlier emission on all three sweeps, including the destructive case."
+    - source: "Version 3, Lemma 6 in section 11, continuing period"
+      lean: Tag8.Program.lap
+      module: Tag8.Period
+      status: proved
+      note: "A continuing period is a positive silent sequence of literal deletions ending in the next initial phase."
+    - source: "Version 3, Lemma 6 in section 11, terminating period"
+      lean: Tag8.Program.finish
+      module: Tag8.Period
+      status: proved
+      note: "A cleared register file with packed output gives the unique report and a strictly later singleton halt."
+    - source: "Version 3, Lemma 7 in section 13"
+      lean: Tag8.universal
+      module: Tag8.Universal
+      status: proved
+      note: "Both simulation equivalences for every standard counter machine, output register and initial file."
+    - source: "Version 3, Lemma 7 in section 13, uniform input format"
+      lean: Tag8.reduction
+      module: Tag8.Universal
+      status: proved
+      note: "The machine and output register determine one template for all files."
+    - source: "Version 3, Lemma 8 in section 14"
+      lean: Tag9.While.realizable
+      module: Tag9.Primitive
+      status: proved
+      note: "The structured counter program compiler is shared with the nine-letter construction."
+    - source: "Version 3, Corollary 9 in section 15"
+      lean: Tag8.numbering
+      module: Tag8.Consequences
+      status: proved
+      note: "One template evaluates every program number and input for a jointly partial recursive graph."
+    - source: "Version 3, domain reduction in Corollary 10"
+      lean: Tag8.halting_reduction
+      module: Tag8.Consequences
+      status: proved
+      note: "Template substitution reduces the domain to halting by length without reading the decoder."
+    - source: "Version 3, bounded test in the proof of Corollary 10"
+      lean: Tag8.stopsBy_iff
+      module: Tag8.Consequences
+      status: proved
+      note: "Failure to reach time t+1 characterizes halting by time t for any word."
+    - source: "Version 3, Theorem 11 in sections 16–17"
+      lean: Tag8.local_minimum
+      module: Solution
+      status: proved
+      note: "The table satisfies the local identities. Every production table satisfying them has at least eight letters."
+    - source: "Version 3, Lemma 12 in section 16"
+      lean: Tag8.Local.alignment
+      module: Tag8.Local.Alignment
+      status: proved
+      note: "Under the bundled identities the clock and erasure clauses supply three independent directions killed by the cubed production matrix modulo 13."
+    - source: "Version 3, section 18, literal example one"
+      lean: Tag8.Compact.one
+      module: Examples.Tag8
+      status: proved
+      note: "A single report of 1 at step 6529 and a halt at the singleton b at step 10014."
+    - source: "Version 3, section 18, compact clocks without zero hits"
+      lean: Tag8.Compact.returns
+      module: Examples.Compact
+      status: proved
+      note: "At Q zero the clock prepares the correct output for every input in the stated branch."
+    - source: "Version 3, section 18, silent return of loop"
+      lean: Tag8.Compact.diverges
+      module: Examples.Compact
+      status: proved
+      note: "The clock with positive Q and no zero hits returns silently to the same queue for all H in the stated branch."
+    - source: "Version 3, section 18, decrement"
+      lean: Tag8.Compact.dec
+      module: Examples.Compact
+      status: proved
+      note: "For H zero every positive initial Q counts down to the unique report and halt."
+    - source: "Version 3, section 18, delayed decrement"
+      lean: Tag8.Compact.late
+      module: Examples.Compact
+      status: proved
+      note: "Beginning at the Q test with positive Q crosses a period boundary before decrement."
+    - source: "Version 3, section 18, the other branch of skip"
+      lean: Tag8.Compact.grows
+      module: Examples.Compact
+      status: proved
+      note: "With H zero every lap increments Q, yielding silent divergence."
+    - source: "Nine-letter research draft, Theorem 1, generalisation to finite arity"
+      lean: Tag9.nine_symbols
+      module: Solution
+      status: proved
+      note: "The intermediate table supports a single template per partial recursive graph on all inputs."
+    - source: "Nine-letter research draft, section 9, counter-machine simulation"
+      lean: Tag9.universal
+      module: Tag9.Universal
+      status: proved
+      note: "Simulation of a standard counter machine on all initial register files."
+    - source: "Nine-letter research draft, Theorem 1, joint evaluation"
+      lean: Tag9.numbering
+      module: Tag9.Consequences
+      status: proved
+      note: "The binary evaluation graph is assumed jointly partial recursive."
+    - source: "Version 2, section 1, alphabet of the displayed table"
       lean: Tag10.alphabet_size
       module: Tag10.Seed
       status: proved
       note: "The enumeration has length ten, has no repeats and covers all letters."
-    - source: "Section 8, simulation used in Theorem 1"
+    - source: "Version 2, section 8, simulation used in Theorem 1"
       lean: Tag10.simulation
       module: Solution
       status: proved

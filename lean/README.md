@@ -1,6 +1,6 @@
 # Lean verification
 
-[Paper v2](../papers/natural-halting/v2/Tag10.pdf) · [Tag10 proof guide](Tag10/README.md) · [Main theorem](../Solution.lean) · [Project overview](../README.md)
+[Version 3](../papers/natural-halting/v3/README.md) · [Tag8 proof guide](Tag8/README.md) · [Tag9 proof guide](Tag9/README.md) · [Tag10 proof guide](Tag10/README.md) · [Main theorems](../Solution.lean) · [Project overview](../README.md)
 
 ## Reproduce
 
@@ -14,10 +14,33 @@ Lake selects [Lean 4.37.1](../lean-toolchain) and builds the following modules w
 
 | Module | Purpose |
 | --- | --- |
-| [Challenge](../Challenge.lean) | Independent definitions of the table, decoder and machine semantics, with the two theorems and one encoder left to supply |
+| [Challenge](../Challenge.lean) | Independent statements for the three systems, with five theorems and one encoder left to supply |
+| [Tag8](Tag8.lean) | A paired clock, a fixed decoder, universal evaluation and a restricted lower bound |
+| [Tag9](Tag9.lean) | Compilation of partial recursive functions, reversible simulation, unique report and natural halt |
 | [Tag10](Tag10.lean) | Proof library, from the ten rules to reversible machine simulation |
-| [Solution](../Solution.lean) | The total encoder and end-to-end simulation theorem, with axiom reports |
-| [Examples](Examples.lean) | Immediate halting, increment and an infinite loop for arbitrary initial values |
+| [Solution](../Solution.lean) | End-to-end results for all three systems and axiom reports |
+| [Examples](Examples.lean) | [Tag8 minimization and arity zero](Examples/Tag8.lean), [Tag9 addition and unbounded search](Examples/Tag9.lean) alongside Tag10 immediate halting, increment and an infinite loop |
+
+Run `python3 scripts/check_tag8.py --compact --lean` after building. It
+compares the [seven short words](../experiments/tag8/README.md#compact-clocks)
+against Python. The [examples](Examples/Tag8.lean) include a kernel-checked
+report at step 6,529 and halt at step 10,014. The [four templates](Examples/Compact.lean)
+also have proofs for unbounded inputs. To reproduce the seven archived
+words and the original trace of `one`, omit `--compact`. See the
+[proof guide](Tag8/README.md) for the details.
+
+Run `python3 scripts/check_tag9_seeds.py` after building to compare the nine
+gate-level inputs from [the reference set](../experiments/tag9/examples)
+with the [Lean encoder](Examples/Seeds.lean). This check uses only Python's
+standard library and the current Lean project. It replays `one` and `zero`.
+For all seven complete [Tag9 traces](../experiments/tag9/README.md), run
+
+```sh
+python3 scripts/check_tag9_seeds.py --extended
+```
+
+The remaining inputs `twice` and `loop` have [separate C++ runs](../experiments/tag9/README.md).
+The latter is a finite prefix.
 
 On Linux, install Python 3 and bubblewrap with unprivileged user namespaces available. Then run
 
@@ -31,7 +54,7 @@ For [Palomar](https://submit.palomar-registry.org/), select the full SHA of the 
 
 ## Earlier proofs and the paper's examples
 
-The paper cites [the Lean 4.19.0 sources at 489a3de1283c](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean). The older project predates the module system used by Palomar. It remains reproducible at that immutable revision.
+[Version 2](../papers/natural-halting/v2/README.md) cites [the Lean 4.19.0 sources at 489a3de1283c](https://github.com/nikat/minimal-universal-computing-system/tree/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean). The older project predates the module system used by Palomar. It remains reproducible at that immutable revision.
 
 | Construction | Simulation | Two-input evaluation |
 | --- | --- | --- |
@@ -49,4 +72,4 @@ python3 lean/verify.py --smoke
 
 ## Provenance
 
-The original verifier fetches `SixSymbol.lean` and `ReversibleCounter.lean` from [Lancelot de Ferrière's pinned revision](https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean) and checks both SHA-256 digests. The current [Tag10 development](Tag10/README.md) implements the machine reduction locally. Its compiled initial words can differ from the earlier encoder's output.
+The original verifier fetches `SixSymbol.lean` and `ReversibleCounter.lean` from [Lancelot de Ferrière's pinned revision](https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean) and checks both SHA-256 digests. [Tag8](Tag8/README.md), [Tag9](Tag9/README.md) and [Tag10](Tag10/README.md) implement the machine reductions locally. Tag10's compiled initial words can differ from the earlier encoder's output.

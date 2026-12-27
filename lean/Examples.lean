@@ -1,6 +1,9 @@
 module
 
 import Solution
+import Examples.Tag8
+import Examples.Tag9
+import Examples.Seeds
 
 /-!
 Three checks of the interface for arbitrary initial values. In particular,

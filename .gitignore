@@ -3,6 +3,10 @@
 *.olean
 *.ilean
 __pycache__/
+experiments/tag8/examples/
+experiments/tag8/replay
+experiments/tag8/new-*.txt
+experiments/tag9/replay
 
 # pdfLaTeX auxiliary files
 *.aux

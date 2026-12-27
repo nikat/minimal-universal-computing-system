@@ -1,0 +1,5 @@
+examples/one.txt report 1 at 570491
+examples/one.txt steps 608048 peak 27955 length 1 final b
+examples/twice.txt report 1 at 10784520132
+examples/twice.txt steps 10784594304 peak 45250615 length 1 final b
+examples/loop.txt steps 1000000000 peak 13777979 length 2136055

@@ -1,0 +1,13 @@
+examples/one.txt report 1 at 23455651
+examples/one.txt steps 23614571 peak 410703 length 1 final b
+examples/zero.txt report 0 at 137901691
+examples/zero.txt steps 138778691 peak 1716303 length 1 final b
+examples/inc.txt report 0 at 475847888
+examples/inc.txt steps 476881404 peak 5713765 length 1 final b
+examples/dec.txt report 1 at 1272541271
+examples/dec.txt steps 1272856568 peak 5482539 length 1 final b
+examples/skip.txt report 0 at 3181009583
+examples/skip.txt steps 3182043011 peak 11613311 length 1 final b
+examples/loop.txt steps 1000000000 peak 21220273 length 796011
+examples/late.txt report 1 at 5589222614
+examples/late.txt steps 5589537911 peak 42666455 length 1 final b

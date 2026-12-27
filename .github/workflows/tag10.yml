@@ -1,10 +1,24 @@
-name: Tag10 proof
+name: Tag8, Tag9 and Tag10 proofs
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 permissions:
   contents: read
 jobs:
+  tag8-experiments:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the Tag8 models, seven archived words and one complete run
+        run: python3 scripts/check_tag8.py
+      - name: Replay all six compact Tag8 halts and a full silent cycle
+        run: python3 scripts/check_tag8.py --compact
+
   comparator:
     runs-on: ubuntu-22.04
     timeout-minutes: 25
@@ -26,13 +40,19 @@ jobs:
         run: python3 scripts/check_comparator.py
       - name: Build the full project including examples
         run: lake build
-      - name: Run the two literal queue examples
+      - name: Check the seven Tag8 words and one complete trace in Lean
+        run: python3 scripts/check_tag8.py --lean
+      - name: Compare all seven compact templates with Lean
+        run: python3 scripts/check_tag8.py --compact --lean
+      - name: Check the nine Tag9 words and seven complete traces
+        run: python3 scripts/check_tag9_seeds.py --extended
+      - name: Run the two Tag10 literal queue examples
         run: python3 experiments/tag10/verify.py --literal return1 plus
 
   # Only the v2 merge from this exact base can publish the snapshot.
   publish-v2:
     needs: comparator
-    if: github.event.before == 'fcb7199da85660df74b87f9e8b684b6da310f1c3' && github.repository == 'nikat/minimal-universal-computing-system'
+    if: github.event_name == 'push' && github.event.before == 'fcb7199da85660df74b87f9e8b684b6da310f1c3' && github.repository == 'nikat/minimal-universal-computing-system'
     permissions:
       contents: write
     runs-on: ubuntu-24.04
