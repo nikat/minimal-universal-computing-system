@@ -1,6 +1,6 @@
 # Lean verification
 
-[Version 3](../papers/natural-halting/v3/README.md) · [Tag8 proof guide](Tag8/README.md) · [Tag9 proof guide](Tag9/README.md) · [Tag10 proof guide](Tag10/README.md) · [Main theorems](../Solution.lean) · [Project overview](../README.md)
+[Tag7 proof guide](Tag7/README.md) · [Tag8 proof guide](Tag8/README.md) · [Tag9 proof guide](Tag9/README.md) · [Tag10 proof guide](Tag10/README.md) · [Main theorems](../Solution.lean) · [Project overview](../README.md)
 
 ## Reproduce
 
@@ -14,12 +14,27 @@ Lake selects [Lean 4.37.1](../lean-toolchain) and builds the following modules w
 
 | Module | Purpose |
 | --- | --- |
-| [Challenge](../Challenge.lean) | Independent statements for the three systems, with five theorems and one encoder left to supply |
+| [Challenge](../Challenge.lean) | Independent statements for the four systems, with six theorems and one encoder left to supply |
+| [Tag7](Tag7.lean) | A seven-symbol evaluator with one shared helper, a unique report and natural halting |
 | [Tag8](Tag8.lean) | A paired clock, a fixed decoder, universal evaluation and a restricted lower bound |
 | [Tag9](Tag9.lean) | Compilation of partial recursive functions, reversible simulation, unique report and natural halt |
 | [Tag10](Tag10.lean) | Proof library, from the ten rules to reversible machine simulation |
-| [Solution](../Solution.lean) | End-to-end results for all three systems and axiom reports |
-| [Examples](Examples.lean) | [Tag8 minimization and arity zero](Examples/Tag8.lean), [Tag9 addition and unbounded search](Examples/Tag9.lean) alongside Tag10 immediate halting, increment and an infinite loop |
+| [Solution](../Solution.lean) | End-to-end results for all four systems and axiom reports |
+| [Examples](Examples.lean) | [Tag7 short templates](Examples/Tag7.lean), [Tag8 minimization and arity zero](Examples/Tag8.lean), [Tag9 addition and unbounded search](Examples/Tag9.lean) alongside Tag10 immediate halting, increment and an infinite loop |
+
+For Tag7 alone, run `lake build Tag7 Examples.Tag7`. After building, run
+
+```sh
+lake env leanchecker --verbose --fresh Tag7
+python3 scripts/check_tag7.py --lean
+```
+
+The first command replays Tag7 from scratch. The second compares all
+seven productions, builds [four queues](../experiments/tag7/README.md)
+and checks their complete runs in Lean and Python. The kernel also checks
+[the literal run of `one`](Tag7/Compact.lean) and proves the two outcomes
+of the short templates for [all inputs](Examples/SevenFinish.lean).
+The general theorem is [`Tag7.seven_symbols`](Tag7.lean#L27).
 
 Run `python3 scripts/check_tag8.py --compact --lean` after building. It
 compares the [seven short words](../experiments/tag8/README.md#compact-clocks)
@@ -72,4 +87,4 @@ python3 lean/verify.py --smoke
 
 ## Provenance
 
-The original verifier fetches `SixSymbol.lean` and `ReversibleCounter.lean` from [Lancelot de Ferrière's pinned revision](https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean) and checks both SHA-256 digests. [Tag8](Tag8/README.md), [Tag9](Tag9/README.md) and [Tag10](Tag10/README.md) implement the machine reductions locally. Tag10's compiled initial words can differ from the earlier encoder's output.
+The original verifier fetches `SixSymbol.lean` and `ReversibleCounter.lean` from [Lancelot de Ferrière's pinned revision](https://github.com/wraitii/tag-systems/tree/036871664d88f11c25dac57dd04065dcdbe771f2/lean) and checks both SHA-256 digests. [Tag7](Tag7/README.md), [Tag8](Tag8/README.md), [Tag9](Tag9/README.md) and [Tag10](Tag10/README.md) implement the machine reductions locally. Tag10's compiled initial words can differ from the earlier encoder's output.
