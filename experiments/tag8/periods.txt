@@ -1,0 +1,6 @@
+Live 4:1 clocks, verified at recovery and period end: 80
+General schedule Q = 1 periods = 1 output = 2
+General schedule Q = 2 periods = 2 output = 2
+General schedule Q = 5 periods = 5 output = 2
+General schedule Q = 11 periods = 11 output = 2
+Seven complete increasing periods, no report in sign model
