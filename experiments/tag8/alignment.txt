@@ -1,0 +1,6 @@
+Tag8 0 yzzdzyzz e DDDzDDyDezeye
+Tag8 1 yzeyzzdzz ee DDDzDDyDezey
+Tag8 nullity(M^3) = 3, both eigenvector identities OK
+Two omissions of hypotheses have counterexamples
+abc 3 3 all tables 64000 with witnesses 96
+abcd 2 3 fixed eraser tables 9261 with witnesses 525

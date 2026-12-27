@@ -1,0 +1,17 @@
+Clock 16 and data-pair 128 cases OK
+318 paired guards with independent sign arithmetic OK
+100 clock cancellation cases OK
+Source histories, packing and gates: 16 OK
+one short schedule (before any rotation) (0, 119, 14, 1)
+zero short schedule (before any rotation) (0, 119, 15, 0)
+inc short schedule (before any rotation) (0, 423, 18, 0)
+dec short schedule (before any rotation) (0, 1767, 18, 1)
+late short schedule (before any rotation) (0, 1767, 18, 1)
+skip short schedule (before any rotation) (0, 1767, 19, 0)
+loop short schedule (before any rotation) (2, None, 20, None)
+one general schedule (0, 8277, 43, 1)
+inc general schedule (0, 32917, 48, 0)
+dec general schedule (0, 32917, 52, 1)
+loop general schedule (2, None, 51, None)
+auxiliary [(2, {1: 1})] (0, 262293, 48, 0)
+auxiliary [(0, {2: -1})] (0, 262293, 48, 1)

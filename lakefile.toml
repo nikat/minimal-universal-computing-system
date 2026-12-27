@@ -1,6 +1,14 @@
 name = "TagTen"
 version = "2.0.0"
-defaultTargets = ["Tag10", "Challenge", "Solution", "Examples"]
+defaultTargets = ["Tag8", "Tag9", "Tag10", "Challenge", "Solution", "Examples"]
+
+[[lean_lib]]
+name = "Tag8"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Tag9"
+srcDir = "lean"
 
 [[lean_lib]]
 name = "Tag10"
