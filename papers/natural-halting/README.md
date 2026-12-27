@@ -10,7 +10,7 @@ An ordinary 2-tag system deletes the first two letters of its queue and appends 
 
 | Property | v1 · Tag13 | v2 · Tag10 | [v3 · Tag8](v3/README.md) | [v4 · Tag7](v4/README.md) |
 | --- | --- | --- | --- | --- |
-| Manuscript | [Published preprint](https://hexagonmath.org/2612.08563v1) | [PDF](v2/Tag10.pdf) · [LaTeX](v2/main.tex) | [aiXiv v1](https://aixiv.online/pdf/2612.11085v1) | [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) · [PDF](v4/Tag7.pdf) |
+| Manuscript | [Published preprint](https://hexagonmath.org/2612.08563v1) | [PDF](v2/Tag10.pdf) · [LaTeX](v2/main.tex) | [aiXiv v1](https://aixiv.online/pdf/2612.11085v1) | [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) · [Hexagon v4](https://hexagonmath.org/abs/2612.08563v4) |
 | Production table | [13 letters](https://github.com/nikat/minimal-universal-computing-system/blob/489a3de1283cdcf0059202e9a7647d4dc225ad60/lean/Tag13/Basic.lean) | [10 letters](../../lean/Tag10/Spec.lean) | [8 letters](../../lean/Tag8/Statement.lean#L20) | [7 letters](../../lean/Tag7/Statement.lean#L20) |
 | Reports on a terminating run | All agree | Exactly one | Exactly one | Exactly one |
 | Clock | Multiple tracks | One periodic stream with shifted outputs | Delayed test of a second register copy | Two timed tests on one copy and a shared helper |
@@ -23,11 +23,11 @@ Trevor Cappallo's [Theorem 1 for fifteen symbols](https://hexagonmath.org/pdf/26
 
 **Seven symbols suffice for universal 2-tag evaluation with natural halting**
 
-27 December 2026 · [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) · [Hexagon](https://hexagonmath.org/abs/2612.08563) · [PDF](v4/Tag7.pdf) · [LaTeX](v4/main.tex) · [Supplement](v4/Checkpoints.pdf) · [Proof and examples](v4/README.md) · [Lean sources at 1eb0ce66c696](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58/lean)
+27 December 2026 · [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) · [Hexagon v4](https://hexagonmath.org/abs/2612.08563v4) · [PDF](v4/Tag7.pdf) · [LaTeX](v4/main.tex) · [Supplement](v4/Checkpoints.pdf) · [Proof and examples](v4/README.md) · [Lean sources at 1eb0ce66c696](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58/lean)
 
 Two timed tests of one register and a shared helper implement a zero test. [One argument](../../lean/Tag7/Safety.lean#L97) excludes reports inside every three-sweep command. The [20-cell example](../../experiments/tag7/README.md) has exact [reporting and halting times](../../lean/Examples/SevenTimes.lean#L195) for all inputs to template zero. In particular, input 126 gives the answer 7.
 
-Project versions 3 and 4 correspond to aiXiv versions 1 and 2. The Hexagon submission history follows the project numbering.
+Project versions 3 and 4 correspond to aiXiv versions 1 and 2. The Hexagon version history follows the project numbering.
 
 ## Version 3
 

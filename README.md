@@ -6,7 +6,7 @@ This repository explores how small a universal **2-tag system** can be. A 2-tag 
 
 [Tag7 theorem](lean/Tag7.lean#L27) · [Proof guide](lean/Tag7/README.md) · [Run Tag7](experiments/tag7/README.md) · [По-русски](experiments/tag7/README.ru.md)
 
-[Seven symbols suffice for universal 2-tag evaluation with natural halting](papers/natural-halting/v4/README.md) · [PDF](papers/natural-halting/v4/Tag7.pdf) · [One-page supplement](papers/natural-halting/v4/Checkpoints.pdf) · [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) · [Hexagon version history](https://hexagonmath.org/abs/2612.08563)
+[Seven symbols suffice for universal 2-tag evaluation with natural halting](papers/natural-halting/v4/README.md) · [PDF](papers/natural-halting/v4/Tag7.pdf) · [One-page supplement](papers/natural-halting/v4/Checkpoints.pdf) · [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) · [Hexagon v4](https://hexagonmath.org/abs/2612.08563v4)
 
 ## How a 2-tag system works
 

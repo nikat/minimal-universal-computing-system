@@ -7,9 +7,9 @@
 | Archive | Revision of this work | Files |
 | --- | --- | --- |
 | [aiXiv](https://aixiv.online/abs/2612.11085) | 2612.11085v2 | [PDF](https://aixiv.online/pdf/2612.11085v2) · [Source](https://aixiv.online/src/2612.11085v2) |
-| [Hexagon](https://hexagonmath.org/abs/2612.08563) | 2612.08563v4 submitted 27 December 2026 | [Submitted source](main.tex) |
+| [Hexagon](https://hexagonmath.org/abs/2612.08563v4) | 2612.08563v4 | [PDF](https://hexagonmath.org/pdf/2612.08563v4) · [Source archive](https://hexagonmath.org/src/2612.08563v4) |
 
-The numbering differs because [project version 3](../v3/README.md) was the first aiXiv deposit. Both submissions use the same LaTeX source and the same [proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58). The [aiXiv record](aixiv.json) points to the [research summary](research-summary.md).
+The numbering differs because [project version 3](../v3/README.md) was the first aiXiv deposit. Both published versions use the same LaTeX source and the same [proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58). The [aiXiv record](aixiv.json) points to the [research summary](research-summary.md).
 
 ## What changed
 
@@ -83,9 +83,10 @@ cmp build/main.pdf Tag7.pdf
 cmp build/checkpoints.pdf Checkpoints.pdf
 ```
 
-The byte comparisons assume the same TeX distribution and fonts (pdfTeX 1.40.29, TeX Live 2026). The following SHA-256 digests identify the files distributed by aiXiv.
+The byte comparisons assume the same TeX distribution and fonts (pdfTeX 1.40.29, TeX Live 2026). Both sites distribute the same LaTeX file. The aiXiv PDF is the archived build. Hexagon compiles the source and adds a linked identifier in the first page margin. All 25 pages match at 144 dpi outside that mark. The 149 original links are preserved.
 
 | File | SHA-256 |
 | --- | --- |
-| [main.tex](main.tex) | `6a2a224fcd7f66d100ce65e6ec88aabf86e09d1cf1b4554f75fab742454c1919` |
-| [Tag7.pdf](Tag7.pdf) | `27e0b0b1a7e256a0ffed83a6180c21a69e2d66ac8977ff93ffa53dd725cf1006` |
+| [main.tex](main.tex) on both sites | `6a2a224fcd7f66d100ce65e6ec88aabf86e09d1cf1b4554f75fab742454c1919` |
+| [Tag7.pdf](Tag7.pdf) on aiXiv | `27e0b0b1a7e256a0ffed83a6180c21a69e2d66ac8977ff93ffa53dd725cf1006` |
+| [Hexagon v4 PDF](https://hexagonmath.org/pdf/2612.08563v4) | `44c3a0b1911889f5bd21d2d26265544d6c00fd16f7171a9ae9933f9c61707510` |
