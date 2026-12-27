@@ -1,5 +1,5 @@
 module
-
+public import Tag7
 public import Tag8
 public import Tag9
 public import Tag10.Simulation
@@ -83,6 +83,7 @@ theorem Tag8.local_minimum :
   · intro q p k; cases q <;> cases p <;> cases k <;> rfl
   · intro q p; cases q <;> cases p <;> rfl
 
+#print axioms Tag7.seven_symbols
 #print axioms Tag8.eight_symbols
 #print axioms Tag8.local_minimum
 #print axioms Tag9.nine_symbols
