@@ -2,7 +2,7 @@
 
 Research note, 27 December 2026 • AI-assisted mathematical draft for review
 
-[Follow-up on interacting D blocks, binary storage and NAND](Interaction.md)
+[Interacting D blocks, binary storage and NAND](Interaction.md) · [Writing NAND into memory and reading it back](Register.md)
 
 **Status.** A fixed table with a closed two-sweep description, arithmetic feedback, a reusable return and natural halting on specified inputs. Universality remains open. All results below concern the specified table and input languages. There is no proof of an improved general alphabet bound.
 

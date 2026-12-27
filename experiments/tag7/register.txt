@@ -1,0 +1,34 @@
+Write 00 -> E0(1) -> E1(1) -> E0(1)
+Write 01 -> E0(1) -> E1(1) -> E0(1)
+Write 10 -> E0(1) -> E1(1) -> E0(1)
+Write 11 -> E0(0) -> E1(0) -> E0(0)
+Both tape loops and both exits verified
+Tape writes checked for 0..4 extra bits
+Command 0 suffixes: aaaaaaaaaaCaaaaaaaaaaaaaa aaaaaCaaaaaaa aaaaaaCaaaaaaaaaaaa aaaCaaaaaa
+000 stored=1 answer=1 report=1028 halt=1058 final=a peak=209
+010 stored=1 answer=1 report=994 halt=1024 final=a peak=203
+100 stored=1 answer=1 report=1028 halt=1058 final=a peak=228
+110 stored=0 answer=1 report=978 halt=1008 final=a peak=192
+Command 1 suffixes: aaaaaaaDaaaCaaaaaaaDCCaaaaDDaaa aaaaaaaCaaaaaaDDaaaaaaa aaaaaaaaaCaaaaaaaaaDCDCaaaaaaaaaaaa aaaaaDaaaaDCCDCCaaaaaa
+001 stored=1 answer=0 report=2766 halt=2936 final=a peak=231
+011 stored=1 answer=0 report=2732 halt=2902 final=a peak=225
+101 stored=1 answer=0 report=2866 halt=3036 final=a peak=300
+111 stored=0 answer=1 report=1258 halt=1288 final=a peak=264
+Truth table, seed and counts after 7 pairs from release
+0000 139 228 242 72 190
+0001 217 248 2072 710 221
+0010 203 806 94 257 692
+0011 25 380 326 115 299
+0100 27 68 51 152 50
+0101 113 278 155 530 185
+0110 219 36 275 91 30
+0111 177 106 65 217 75
+1000 49 79 38 136 48
+1001 91 27 194 64 21
+1010 241 359 236 773 266
+1011 155 95 78 233 77
+1100 153 623 569 196 542
+1101 75 563 67 176 449
+1110 89 167 1343 467 140
+1111 11 147 161 45 109
+Timed NAND checked end to end for all inputs and 0..3 cycles

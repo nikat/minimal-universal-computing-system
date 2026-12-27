@@ -1,0 +1,2 @@
+3 bits, 6 zeros then 1, depth 13, verified 256 tables, NAND seed 13221
+4 bits, 13 zeros then 1, depth 23, verified 65536 tables, NAND seed 975009
